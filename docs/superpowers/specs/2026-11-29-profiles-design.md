@@ -24,7 +24,7 @@ profile(id BIGSERIAL PK, user_id FK app_user ON DELETE CASCADE, position SMALLIN
 - Signup creates the Personal profile.
 
 ## API
-- `GET /api/auth/me` adds `profiles: [{id, position, name, maxYellows, enabled}]`, ordered by position. Work appears only after it has been turned on at least once. `maxYellows` on Me is removed.
+- `GET /api/auth/me` adds `profiles: [{id, position, name, maxYellows, enabled}]`, ordered by position. Work appears only after it has been turned on at least once. `maxYellows` on Me stays and mirrors Personal, for older clients.
 - `PUT /api/auth/me {maxYellows}` keeps working for older clients and updates Personal.
 - Profile-scoped calls take `?profile=<id>`:
   - `GET /api/habits`, `POST /api/habits`;
@@ -38,9 +38,9 @@ profile(id BIGSERIAL PK, user_id FK app_user ON DELETE CASCADE, position SMALLIN
 - Streaks use each habit's profile `max_yellows`, together with that habit's `yellowCap`.
 
 ## Web
-- **Profile state.** `useProfile()` returns `{active, profiles, setActive}`. The active id is saved in localStorage under `chronos-profile`. It resolves to Personal when the saved id isn't an enabled profile. A helper `withProfile(path)` appends `?profile=`.
+- **Profile state.** `useProfile()` returns `{active, profiles, setActive}`. The active id is saved in localStorage under `chronos.profile` and cleared on logout. It resolves to Personal when the saved id isn't an enabled profile. A helper `withProfile(path)` appends `?profile=`.
 - **Cache.** Query keys for habits, tasks and stats include the profile id, e.g. `['habits', pid, status]`. The `['stats']` and `['habits']` invalidation prefixes still match. Switching shows the cached data for that profile right away.
-- **Offline queue.** A queued task create or habit create keeps the URL, including `?profile=`, that it was made with, so it lands in the right profile after a switch.
+- **Offline queue.** Habits and tasks carry `profileId`. A queued task change sends its own task's `profileId`, so it lands in the right profile after a switch.
 - **ProfileSwitch (A2).** Two small uppercase labels (11px, 600, 0.2em tracking). The active one is ink with the 2px accent underline used by the tab bar; the other is `faint`. Each label has a tap target of at least 44px. It's rendered only when Work is enabled, and it has `role="group"` with `aria-pressed` on each label.
   - Today: in the right header column above the month, so the header height doesn't change.
   - Tasks and Progress: on the right of the title row.
@@ -54,7 +54,7 @@ profile(id BIGSERIAL PK, user_id FK app_user ON DELETE CASCADE, position SMALLIN
 - **Onboarding** is unchanged; new accounts start in Personal, and the playground stepper writes Personal's streak rule.
 
 ## Errors
-- If the saved profile id returns 404 (Work turned off on another device), reset to Personal and refetch.
+- If Work is turned off on another device, the refreshed Me no longer lists it as enabled, so the active profile resolves back to Personal.
 - A rename that fails validation shows the existing inline field error.
 
 ## Testing
