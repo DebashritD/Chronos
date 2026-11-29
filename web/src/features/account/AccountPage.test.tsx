@@ -112,7 +112,7 @@ describe('AccountPage', () => {
 
     await user.type(screen.getByLabelText('Current password'), 'old-password')
     await user.type(screen.getByLabelText('New password'), 'new-password')
-    await user.click(within(sheet).getByRole('button', { name: 'Change password' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Save password' }))
 
     expect(await screen.findByText('Password changed')).toHaveAttribute('role', 'status')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -128,7 +128,7 @@ describe('AccountPage', () => {
 
     await user.type(screen.getByLabelText('Current password'), 'nope-nope')
     await user.type(screen.getByLabelText('New password'), 'new-password')
-    await user.click(within(sheet).getByRole('button', { name: 'Change password' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Save password' }))
 
     expect(await within(sheet).findByRole('alert')).toHaveTextContent('Current password is incorrect.')
   })

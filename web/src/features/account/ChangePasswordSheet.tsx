@@ -41,8 +41,8 @@ export function ChangePasswordSheet({ onClose, onChanged }: { onClose(): void; o
         <p id="new-password-hint" className="mt-2 text-[12px] text-muted">At least 8 characters.</p>
         <FeedbackLine feedback={feedback} />
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={onClose} className={`${outlineButton} flex-1`}>Cancel</button>
-          <button type="submit" disabled={busy} className={`${inkButton} flex-1`}>Change password</button>
+          <button type="button" onClick={onClose} className={`${outlineButton} whitespace-nowrap`}>Cancel</button>
+          <button type="submit" disabled={busy} className={`${inkButton} flex-1 whitespace-nowrap`}>Save password</button>
         </div>
       </form>
     </BottomSheet>
