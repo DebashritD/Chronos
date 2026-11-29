@@ -38,6 +38,22 @@ export function useUpdateHabit() {
   })
 }
 
+/** Archives the habit and starts a copy today on the new schedule that keeps its run. */
+export function useRescheduleHabit() {
+  const invalidate = useInvalidateHabits()
+  return useMutation({
+    mutationFn: ({ id, frequency, intervalDays }: Pick<NewHabit, 'frequency' | 'intervalDays'> & { id: number }) =>
+      api.post<Habit>(`/api/habits/${id}/reschedule`, { frequency, intervalDays }),
+    onSuccess: invalidate,
+  })
+}
+
+/** Only archived habits; their history goes with them. */
+export function useDeleteHabit() {
+  const invalidate = useInvalidateHabits()
+  return useMutation({ mutationFn: (id: number) => api.del(`/api/habits/${id}`), onSuccess: invalidate })
+}
+
 export function useHabitAction() {
   const invalidate = useInvalidateHabits()
   return useMutation({

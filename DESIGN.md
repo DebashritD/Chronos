@@ -259,6 +259,7 @@ Plain and pressable, like a pen on paper.
 - **Phone:** a `paper-2` bar with four text tabs in the order Today · Tasks · Progress · Me, in 13 px Hanken Grotesk 600, no icons. Inactive tabs are muted; the active one is ink with a 2 px accent underline.
 - **Desktop:** the same four tabs in the binding, paper at 65% when inactive and full paper with an accent underline when active.
 - **Manage habits** is reached from Me (an outline button on the Me sheet opens `/habits`), not a tab; Me stays lit while it is open.
+- **Habit edit** opens a bottom sheet ("Edit {name}") with the texts and the yellow limit, then the schedule in mono with a "Change schedule" text button (active habits only). That button expands a "New schedule" section in the same sheet (never a sheet on a sheet). It explains that the old habit moves to Archived and a new one starts today, keeping the run. The submit becomes "Start new schedule", disabled until the schedule differs, and "Keep {current}" collapses it. Archived rows add a trash icon before Restore. It opens a "Delete {name}?" sheet with an outline Cancel and an accent-filled "Delete forever" that fills the rest of the row.
 - **View toggles** (Week / Month) use the same text-and-underline pattern. Habit frequency is a native `<select>` on an underline with a chevron (`.select-chevron`), not a toggle.
 
 ### Marks

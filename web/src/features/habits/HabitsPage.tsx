@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ChevronLeft, Pause, Pencil, Play, Plus } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronLeft, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
@@ -13,8 +13,9 @@ import { inkButton, eyebrow, iconButton, pageTitle } from '../../lib/ui'
 import { MOBILE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { useProfile } from '../profile/useProfile'
 import { useStreaks } from '../stats/api'
-import { useHabitAction, useHabits, useUpdateHabit, type HabitAction } from './api'
-import { HabitForm } from './HabitForm'
+import { useHabitAction, useHabits, type HabitAction } from './api'
+import { DeleteHabitSheet } from './DeleteHabitSheet'
+import { EditHabitSheet } from './EditHabitSheet'
 import { NewHabitSheet } from './NewHabitSheet'
 
 const mutedIconButton = iconButton.replace('text-ink', 'text-muted')
@@ -40,13 +41,13 @@ export function HabitsPage() {
   const { maxYellows } = useProfile()
   const current = useHabits()
   const archived = useHabits('ARCHIVED')
-  const updateHabit = useUpdateHabit()
   const habitAction = useHabitAction()
   const streaks = useStreaks()
   const [creating, setCreating] = useState(false)
   const mobile = useMediaQuery(MOBILE_QUERY)
   const neighbour = useIsNeighbour()
-  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editing, setEditing] = useState<Habit | null>(null)
+  const [deleting, setDeleting] = useState<Habit | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function act(id: number, action: HabitAction): Promise<void> {
@@ -59,17 +60,6 @@ export function HabitsPage() {
   }
 
   function row(habit: Habit) {
-    if (editingId === habit.id) {
-      return (
-        <li key={habit.id} aria-label={habit.name}>
-          <HabitForm habit={habit} submitLabel="Save" onCancel={() => setEditingId(null)}
-            onSubmit={async ({ name, minText, targetText, yellowCap }) => {
-              await updateHabit.mutateAsync({ id: habit.id, name, minText, targetText, yellowCap })
-              setEditingId(null)
-            }} />
-        </li>
-      )
-    }
     const isArchived = habit.status === 'ARCHIVED'
     const isPaused = habit.status === 'PAUSED'
     const run = streaks.data?.find((s) => s.habitId === habit.id)?.current
@@ -93,12 +83,17 @@ export function HabitsPage() {
         </div>
         <div className="flex flex-none">
           {isArchived ? (
-            <IconButton label={`Unarchive ${habit.name}`} title="Restore" onClick={() => void act(habit.id, 'unarchive')}>
-              <ArchiveRestore size={20} strokeWidth={1.6} aria-hidden="true" />
-            </IconButton>
+            <>
+              <IconButton label={`Delete ${habit.name}`} title="Delete forever" onClick={() => setDeleting(habit)}>
+                <Trash2 size={20} strokeWidth={1.6} aria-hidden="true" />
+              </IconButton>
+              <IconButton label={`Unarchive ${habit.name}`} title="Restore" onClick={() => void act(habit.id, 'unarchive')}>
+                <ArchiveRestore size={20} strokeWidth={1.6} aria-hidden="true" />
+              </IconButton>
+            </>
           ) : (
             <>
-              <IconButton label={`Edit ${habit.name}`} title="Edit" onClick={() => setEditingId(habit.id)}>
+              <IconButton label={`Edit ${habit.name}`} title="Edit" onClick={() => setEditing(habit)}>
                 <Pencil size={20} strokeWidth={1.6} aria-hidden="true" />
               </IconButton>
               {isPaused ? (
@@ -141,6 +136,9 @@ export function HabitsPage() {
       {/* On a phone the button floats on the body: a swiping track's transform would otherwise carry it along. */}
       {mobile && !neighbour && createPortal(newHabitButton, document.body)}
       {creating && <NewHabitSheet onClose={() => setCreating(false)} />}
+      {editing && <EditHabitSheet habit={editing} onClose={() => setEditing(null)}
+        run={streaks.data?.find((s) => s.habitId === editing.id)?.current} />}
+      {deleting && <DeleteHabitSheet habit={deleting} onClose={() => setDeleting(null)} />}
       {error && <p role="alert" className="mb-3 text-sm text-cell-red">{error}</p>}
       {current.isPending && <p className="text-muted">Loading…</p>}
       {current.data?.length === 0 && (

@@ -1,27 +1,35 @@
 import { useId, useState, type FormEvent } from 'react'
 import { messageFor } from '../../api/errors'
 import type { Frequency, Habit, NewHabit } from '../../api/types'
-import { inkButton, outlineButton, underlineInput } from '../../lib/ui'
+import { frequencyLabel } from '../../lib/cells'
+import { formatDayMonth } from '../../lib/dates'
+import { inkButton, outlineButton, textButton, underlineInput } from '../../lib/ui'
 import { useProfile } from '../profile/useProfile'
 
 interface HabitFormProps {
-  /** When set, the form edits this habit's texts and yellow limit; schedule fields are hidden (they're immutable). */
+  /**
+   * When set, the form edits this habit's texts and yellow limit. Its schedule is fixed, but an active habit can
+   * "Change schedule": `onSubmit` then gets `reschedule` and the parent starts a new habit on the new schedule.
+   */
   habit?: Habit
+  /** The habit's current run, for the change-schedule explanation. */
+  run?: number
   submitLabel: string
-  onSubmit(values: NewHabit): Promise<unknown>
+  onSubmit(values: NewHabit, reschedule: boolean): Promise<unknown>
   onCancel(): void
   /** Drop the ruled frame, for when the form sits in its own sheet. */
   bare?: boolean
 }
 
-export function HabitForm({ habit, submitLabel, onSubmit, onCancel, bare = false }: HabitFormProps) {
+export function HabitForm({ habit, run = 0, submitLabel, onSubmit, onCancel, bare = false }: HabitFormProps) {
   const { maxYellows } = useProfile()
   const yellowCapId = useId()
   const [name, setName] = useState(habit?.name ?? '')
   const [minText, setMinText] = useState(habit?.minText ?? '')
   const [targetText, setTargetText] = useState(habit?.targetText ?? '')
-  const [frequency, setFrequency] = useState<Frequency>('DAILY')
-  const [intervalDays, setIntervalDays] = useState('2')
+  const [frequency, setFrequency] = useState<Frequency>(habit?.frequency ?? 'DAILY')
+  const [intervalDays, setIntervalDays] = useState(String(habit?.intervalDays ?? 2))
+  const [rescheduling, setRescheduling] = useState(false)
   const [startDate, setStartDate] = useState('')
   const [yellowCap, setYellowCap] = useState(habit?.yellowCap ?? true)
   const [error, setError] = useState<string | null>(null)
@@ -40,7 +48,7 @@ export function HabitForm({ habit, submitLabel, onSubmit, onCancel, bare = false
         intervalDays: frequency === 'EVERY_N_DAYS' ? Number(intervalDays) : undefined,
         startDate: startDate || undefined,
         yellowCap,
-      })
+      }, rescheduling)
     } catch (err) {
       setError(messageFor(err))
     } finally {
@@ -50,6 +58,36 @@ export function HabitForm({ habit, submitLabel, onSubmit, onCancel, bare = false
 
   const field = 'mb-3 flex flex-col gap-1.5'
   const label = 'text-[11px] font-semibold tracking-[0.22em] text-muted uppercase'
+  const currentLabel = habit ? frequencyLabel(habit.frequency, habit.intervalDays).toLowerCase() : ''
+  const unchanged = !!habit && frequency === habit.frequency
+    && (frequency !== 'EVERY_N_DAYS' || Number(intervalDays) === habit.intervalDays)
+
+  function closeSchedule(): void {
+    setRescheduling(false)
+    setFrequency(habit?.frequency ?? 'DAILY')
+    setIntervalDays(String(habit?.intervalDays ?? 2))
+  }
+
+  const scheduleFields = (
+    <>
+      <div className={field}>
+        <label htmlFor="habit-frequency" className={label}>Frequency</label>
+        <select id="habit-frequency" value={frequency} onChange={(e) => setFrequency(e.target.value as Frequency)}
+          className={`${underlineInput} select-chevron appearance-none bg-[length:12px] bg-no-repeat bg-[position:right_center] pr-6`}>
+          <option value="DAILY">Daily</option>
+          <option value="EVERY_N_DAYS">Every N days</option>
+          <option value="WEEKLY">Weekly (once per Mon–Sun week)</option>
+        </select>
+      </div>
+      {frequency === 'EVERY_N_DAYS' && (
+        <div className={field}>
+          <label htmlFor="habit-interval" className={label}>Every how many days?</label>
+          <input id="habit-interval" type="number" min={2} max={365} required value={intervalDays}
+            onChange={(e) => setIntervalDays(e.target.value)} className={underlineInput} />
+        </div>
+      )}
+    </>
+  )
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className={bare ? undefined : 'mb-6 border-b border-rule-2 pb-6'}>
       <div className={field}>
@@ -69,22 +107,7 @@ export function HabitForm({ habit, submitLabel, onSubmit, onCancel, bare = false
       </div>
       {!habit && (
         <>
-          <div className={field}>
-            <label htmlFor="habit-frequency" className={label}>Frequency</label>
-            <select id="habit-frequency" value={frequency} onChange={(e) => setFrequency(e.target.value as Frequency)}
-              className={`${underlineInput} select-chevron appearance-none bg-[length:12px] bg-no-repeat bg-[position:right_center] pr-6`}>
-              <option value="DAILY">Daily</option>
-              <option value="EVERY_N_DAYS">Every N days</option>
-              <option value="WEEKLY">Weekly (once per Mon–Sun week)</option>
-            </select>
-          </div>
-          {frequency === 'EVERY_N_DAYS' && (
-            <div className={field}>
-              <label htmlFor="habit-interval" className={label}>Every how many days?</label>
-              <input id="habit-interval" type="number" min={2} max={365} required value={intervalDays}
-                onChange={(e) => setIntervalDays(e.target.value)} className={underlineInput} />
-            </div>
-          )}
+          {scheduleFields}
           <div className={field}>
             <label htmlFor="habit-start" className={label}>Start date (optional, defaults to today)</label>
             <input id="habit-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)}
@@ -101,9 +124,33 @@ export function HabitForm({ habit, submitLabel, onSubmit, onCancel, bare = false
           <span id={`${yellowCapId}-hint`} className="block text-[12px] text-muted">Up to {maxYellows} in a row keep your streak.</span>
         </span>
       </label>
+      {habit && (
+        <div className="mb-4 border-t border-rule pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <span className="font-mono text-[11px] text-muted">{frequencyLabel(habit.frequency, habit.intervalDays).toLowerCase()} · since {formatDayMonth(habit.startDate)}</span>
+            {habit.status === 'ACTIVE' && (
+              rescheduling
+                ? <button type="button" className={textButton} onClick={closeSchedule}>Keep {currentLabel}</button>
+                : <button type="button" className={textButton} onClick={() => setRescheduling(true)}>Change schedule</button>
+            )}
+          </div>
+          {rescheduling && (
+            <div className="mt-2">
+              <p className={`${label} mb-2`}>New schedule</p>
+              {scheduleFields}
+              <p className="text-[13px] text-muted">
+                {habit.name} on its {currentLabel} schedule moves to Archived with its history. A new {habit.name} starts today
+                {run > 0 ? <> and keeps your <b className="font-medium text-ink">{run}</b> run going until a day is missed.</> : '.'}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
       {error && <p role="alert" className="mb-3 text-sm text-cell-red">{error}</p>}
       <div className="mt-1 flex gap-2">
-        <button type="submit" disabled={submitting} className={inkButton}>{submitLabel}</button>
+        <button type="submit" disabled={submitting || (rescheduling && unchanged)} className={inkButton}>
+          {rescheduling ? 'Start new schedule' : submitLabel}
+        </button>
         <button type="button" onClick={onCancel} className={outlineButton}>Cancel</button>
       </div>
     </form>
