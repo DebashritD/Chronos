@@ -5,7 +5,7 @@ import { createQueryClient } from '../../api/queryClient'
 import type { Task } from '../../api/types'
 import { subscribeSyncToast } from '../../lib/syncToast'
 import { jsonResponse, problemResponse, requests, stubApi } from '../../test/http'
-import { TASKS_KEY } from './api'
+import { tasksKey } from './api'
 import { TASK_KEY, discardTasks, patchTasks, type TaskVars } from './queue'
 
 const plumber: Task = { id: 'a', text: 'Call the plumber', scheduledOn: '2026-11-18', doneOn: null, createdAt: '2026-11-18T05:00:00Z' }
@@ -16,7 +16,7 @@ function change(vars: TaskVars) {
   void new MutationObserver<void, Error, TaskVars>(queryClient, { mutationKey: TASK_KEY, retryDelay: 0 })
     .mutate(vars).catch(() => undefined)
 }
-const list = () => queryClient.getQueryData<Task[]>(TASKS_KEY)
+const list = () => queryClient.getQueryData<Task[]>(tasksKey(undefined))
 
 describe('patchTasks', () => {
   it('adds, replaces and removes', () => {
@@ -30,7 +30,7 @@ describe('task queue', () => {
   beforeEach(() => {
     queryClient = createQueryClient({ retry: false })
     queryClient.mount()
-    queryClient.setQueryData(TASKS_KEY, [plumber])
+    queryClient.setQueryData(tasksKey(undefined), [plumber])
   })
 
   afterEach(() => {
@@ -53,6 +53,16 @@ describe('task queue', () => {
     expect(requests(fetchMock).find((r) => r.method === 'PUT')?.body).toEqual({ text: 'Buy milk', scheduledOn: null, doneOn: null, createdAt: '2026-11-18T05:01:00Z' })
   })
 
+  it("files a task under its own profile, even if the user has switched since", async () => {
+    const fetchMock = stubApi((r) => (r.method === 'PUT' ? jsonResponse(milk) : jsonResponse([])))
+    queryClient.setQueryData(tasksKey(7), [])
+
+    change({ op: 'put', task: { ...milk, profileId: 7 } })
+    await waitFor(() => expect(requests(fetchMock).some((r) => r.url === '/api/tasks/b?profile=7')).toBe(true))
+    expect(queryClient.getQueryData<Task[]>(tasksKey(7))?.map((t) => t.id)).toEqual(['b'])
+    expect(list()).toEqual([plumber])
+  })
+
   it('refreshes and says so when the server rejects a change', async () => {
     const toasts: string[] = []
     const unsubscribe = subscribeSyncToast((m) => toasts.push(m))
@@ -60,7 +70,7 @@ describe('task queue', () => {
 
     change({ op: 'put', task: milk })
     await waitFor(() => expect(toasts).toEqual(['Couldn’t sync a task. Refreshed.']))
-    expect(queryClient.getQueryState(TASKS_KEY)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(tasksKey(undefined))?.isInvalidated).toBe(true)
     unsubscribe()
   })
 

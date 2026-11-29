@@ -9,7 +9,13 @@ import { YellowLimitProvider } from '../app/YellowLimitProvider'
 import type { Me } from '../api/types'
 import { SessionProvider } from '../features/auth/session'
 
-export const BOB: Me = { username: 'bob', timezone: 'Asia/Kolkata', maxYellows: 2, onboarded: true }
+export const BOB: Me = {
+  username: 'bob',
+  timezone: 'Asia/Kolkata',
+  maxYellows: 2,
+  onboarded: true,
+  profiles: [{ id: 1, position: 1, name: 'Personal', maxYellows: 2, enabled: true }],
+}
 
 /** Renders the current pathname + search so tests can assert on navigation. */
 export function LocationDisplay() {

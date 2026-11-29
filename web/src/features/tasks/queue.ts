@@ -6,7 +6,8 @@ import type { Task } from '../../api/types'
 import { showSyncToast } from '../../lib/syncToast'
 import { AuthDiscardedError } from '../checkin/authGate'
 import { isCheckIn } from '../checkin/queue'
-import { TASKS_KEY } from './api'
+import { TASKS_KEY, tasksKey } from './api'
+import { withProfile } from '../../lib/activeProfile'
 
 export const TASK_KEY = ['task'] as const
 const MAX_SERVER_ERROR_RETRIES = 8
@@ -22,8 +23,8 @@ export function patchTasks(list: Task[], vars: TaskVars): Task[] {
 
 function send(vars: TaskVars): Promise<unknown> {
   if (vars.op === 'delete') return authedSend(() => api.del(`/api/tasks/${vars.id}`))
-  const { id, text, scheduledOn, doneOn, createdAt } = vars.task
-  return authedSend(() => api.put(`/api/tasks/${id}`, { text, scheduledOn, doneOn, createdAt }))
+  const { id, text, scheduledOn, doneOn, createdAt, profileId } = vars.task
+  return authedSend(() => api.put(withProfile(`/api/tasks/${id}`, profileId), { text, scheduledOn, doneOn, createdAt }))
 }
 
 /** Refetch once the last queued change settles (the settling one still counts here). */
@@ -43,7 +44,9 @@ export function registerTaskDefaults(queryClient: QueryClient): void {
     },
     onMutate: async (vars: TaskVars) => {
       await queryClient.cancelQueries({ queryKey: TASKS_KEY })
-      queryClient.setQueryData<Task[]>(TASKS_KEY, (list) => patchTasks(list ?? [], vars))
+      // A put lands in its own profile's list; a delete is dropped from whichever list holds it.
+      if (vars.op === 'put') queryClient.setQueryData<Task[]>(tasksKey(vars.task.profileId), (list) => patchTasks(list ?? [], vars))
+      else queryClient.setQueriesData<Task[]>({ queryKey: TASKS_KEY }, (list) => list && patchTasks(list, vars))
     },
     onSuccess: () => synced(queryClient),
     onError: (error) => {

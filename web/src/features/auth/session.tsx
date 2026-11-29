@@ -8,6 +8,7 @@ import { clearPersistedCache } from '../../api/persist'
 import { setQueryErrorHandler } from '../../api/queryErrorBridge'
 import type { Me } from '../../api/types'
 import { clearStoredMe, readStoredMe, storeMe } from '../../lib/storedMe'
+import { clearActiveProfile } from '../../lib/activeProfile'
 import { authRestored } from '../checkin/authGate'
 import { discardCheckIns } from '../checkin/queue'
 import { discardTasks } from '../tasks/queue'
@@ -105,6 +106,7 @@ export function SessionProvider({ children, initialMe }: { children: ReactNode; 
       discardCheckIns(queryClient)
       queryClient.clear()
       clearStoredMe()
+      clearActiveProfile()
       void clearPersistedCache()
       setMeState(null)
       navigate('/login')

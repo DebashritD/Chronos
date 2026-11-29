@@ -17,6 +17,14 @@ export interface ApiRequest {
   body: unknown
 }
 
+/**
+ * Drops `profile=1`, the test user's Personal profile, so stubs and assertions can use plain paths.
+ * Other profile ids stay visible.
+ */
+function plainUrl(url: string): string {
+  return url.replace(/([?&])profile=1(&|$)/, (_, lead: string, tail: string) => (tail ? lead : '')).replace(/\?$/, '')
+}
+
 type Handler = (request: ApiRequest) => Response | undefined
 
 /**
@@ -26,7 +34,7 @@ type Handler = (request: ApiRequest) => Response | undefined
 export function stubApi(handler: Handler): Mock {
   document.cookie = 'XSRF-TOKEN=test-token; path=/'
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === 'string' ? input : input.toString()
+    const url = plainUrl(typeof input === 'string' ? input : input.toString())
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined
     return handler({ method, url, body }) ?? new Response(null, { status: 404 })
@@ -40,7 +48,7 @@ export function requests(fetchMock: Mock): ApiRequest[] {
   return fetchMock.mock.calls
     .map(([input, init]) => ({
       method: (init as RequestInit | undefined)?.method ?? 'GET',
-      url: String(input),
+      url: plainUrl(String(input)),
       body:
         typeof (init as RequestInit | undefined)?.body === 'string'
           ? (JSON.parse((init as RequestInit).body as string) as unknown)

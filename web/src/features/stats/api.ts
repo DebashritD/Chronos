@@ -4,25 +4,30 @@ import type { Color, MonthView, Streak, WeekView } from '../../api/types'
 import { atYellowLimit, useNotifyYellowLimit } from '../../lib/yellowLimit'
 import type { CheckInVars } from '../checkin/patchWeek'
 import { CHECK_IN_KEY, checkInSynced } from '../checkin/queue'
+import { useProfileId } from '../profile/useProfile'
 
 export function useWeek(start?: string) {
+  const profile = useProfileId()
   return useQuery({
-    queryKey: ['stats', 'week', start ?? 'current'],
-    queryFn: () => api.get<WeekView>('/api/stats/week', { start }),
+    queryKey: ['stats', 'week', profile ?? 0, start ?? 'current'],
+    queryFn: () => api.get<WeekView>('/api/stats/week', { start, profile }),
   })
 }
 
 export function useMonth(month?: string) {
+  const profile = useProfileId()
   return useQuery({
-    queryKey: ['stats', 'month', month ?? 'current'],
-    queryFn: () => api.get<MonthView>('/api/stats/month', { month }),
+    queryKey: ['stats', 'month', profile ?? 0, month ?? 'current'],
+    queryFn: () => api.get<MonthView>('/api/stats/month', { month, profile }),
   })
 }
 
-const streaksQuery = { queryKey: ['stats', 'streaks'], queryFn: () => api.get<Streak[]>('/api/stats/streaks') }
+function streaksQuery(profile: number | undefined) {
+  return { queryKey: ['stats', 'streaks', profile ?? 0], queryFn: () => api.get<Streak[]>('/api/stats/streaks', { profile }) }
+}
 
 export function useStreaks() {
-  return useQuery(streaksQuery)
+  return useQuery(streaksQuery(useProfileId()))
 }
 
 interface CheckInKey {
@@ -42,6 +47,8 @@ const streakBefore = new WeakMap<CheckInVars, Streak | undefined>()
 export function useSaveCheckIn() {
   const queryClient = useQueryClient()
   const notifyYellowLimit = useNotifyYellowLimit()
+  // Marks are made on the visible profile; the lookup after sync reads that profile's streaks.
+  const streaksQ = streaksQuery(useProfileId())
   const mutation = useMutation<void, Error, CheckInVars>({
     mutationKey: CHECK_IN_KEY,
     // Replaces the default onSuccess, so it must still run the drain-aware refresh first.
@@ -52,7 +59,7 @@ export function useSaveCheckIn() {
       // Mid-queue checkInSynced skips the refresh, so force a fresh lookup; otherwise reuse (or finish) the refresh.
       // A failed lookup only skips the dialog; the save itself succeeded.
       const streaks = await queryClient
-        .fetchQuery(refreshed ? streaksQuery : { ...streaksQuery, staleTime: 0 })
+        .fetchQuery(refreshed ? streaksQ : { ...streaksQ, staleTime: 0 })
         .catch(() => undefined)
       const streak = streaks?.find((s) => s.habitId === vars.habitId)
       const before = streakBefore.get(vars)
@@ -67,7 +74,7 @@ export function useSaveCheckIn() {
     isPending: false as const,
     mutateAsync: async ({ habitId, periodStart, color, note }: CheckInKey & { color: Color; note: string | null }) => {
       const vars: CheckInVars = { op: 'save', habitId, periodStart, color, note }
-      streakBefore.set(vars, queryClient.getQueryData<Streak[]>(streaksQuery.queryKey)?.find((s) => s.habitId === habitId))
+      streakBefore.set(vars, queryClient.getQueryData<Streak[]>(streaksQ.queryKey)?.find((s) => s.habitId === habitId))
       mutation.mutate(vars)
     },
   }

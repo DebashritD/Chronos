@@ -4,6 +4,17 @@ export interface Me {
   maxYellows: number
   /** False until the first-run intro ends with a habit. Missing (an older saved user) counts as done. */
   onboarded?: boolean
+  /** Personal (position 1) and, once turned on, Work (position 2). Missing on a saved user from before profiles. */
+  profiles?: Profile[]
+}
+
+export interface Profile {
+  id: number
+  /** 1 = Personal, 2 = Work. */
+  position: 1 | 2
+  name: string
+  maxYellows: number
+  enabled: boolean
 }
 
 export type Frequency = 'DAILY' | 'EVERY_N_DAYS' | 'WEEKLY'
@@ -31,6 +42,7 @@ export interface Habit extends HabitTexts {
   startDate: string
   status: HabitStatus
   yellowCap: boolean
+  profileId?: number
 }
 
 export type HabitUpdate = HabitTexts & { yellowCap: boolean }
@@ -111,4 +123,6 @@ export interface Task {
   /** The user's local date when ticked; null = open. */
   doneOn: string | null
   createdAt: string
+  /** The profile it belongs to; only used when the task is first saved. */
+  profileId?: number
 }

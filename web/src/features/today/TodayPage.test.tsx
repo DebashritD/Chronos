@@ -468,7 +468,7 @@ describe('TodayPage', () => {
     const { user, queryClient } = renderWithProviders(<TodayPage />)
     const run = await screen.findByRole('article', { name: 'Run' })
     const stretch = screen.getByRole('article', { name: 'Stretch' })
-    await waitFor(() => expect(queryClient.getQueryData(['stats', 'streaks'])).toBeDefined())
+    await waitFor(() => expect(queryClient.getQueryData(['stats', 'streaks', 1])).toBeDefined())
 
     act(() => onlineManager.setOnline(false))
     await user.click(within(run).getByRole('button', { name: 'Minimum' }))

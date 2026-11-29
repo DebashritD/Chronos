@@ -1,13 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import type { Habit, HabitStatus, HabitUpdate, NewHabit } from '../../api/types'
+import { withProfile } from '../../lib/activeProfile'
+import { useProfileId } from '../profile/useProfile'
 
 export type HabitAction = 'pause' | 'resume' | 'archive' | 'unarchive'
 
 export function useHabits(status?: HabitStatus) {
+  const profile = useProfileId()
   return useQuery({
-    queryKey: ['habits', status ?? 'current'],
-    queryFn: () => api.get<Habit[]>('/api/habits', { status }),
+    queryKey: ['habits', profile ?? 0, status ?? 'current'],
+    queryFn: () => api.get<Habit[]>('/api/habits', { status, profile }),
   })
 }
 
@@ -23,7 +26,8 @@ function useInvalidateHabits() {
 
 export function useCreateHabit() {
   const invalidate = useInvalidateHabits()
-  return useMutation({ mutationFn: (body: NewHabit) => api.post<Habit>('/api/habits', body), onSuccess: invalidate })
+  const profile = useProfileId()
+  return useMutation({ mutationFn: (body: NewHabit) => api.post<Habit>(withProfile('/api/habits', profile), body), onSuccess: invalidate })
 }
 
 export function useUpdateHabit() {

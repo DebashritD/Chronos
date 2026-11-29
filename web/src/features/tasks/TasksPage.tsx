@@ -5,6 +5,7 @@ import { dayOfMonth, formatWeekday } from '../../lib/dates'
 import { eyebrow, pageTitle, textButton } from '../../lib/ui'
 import { AddTask } from './AddTask'
 import { useTasks } from './api'
+import { useProfileId } from '../profile/useProfile'
 import { useTaskChange } from './queue'
 import { splitTasks, useTaskToday } from './taskDates'
 import { TaskRow } from './TaskRow'
@@ -14,6 +15,7 @@ const LATER_SHOWN = 5
 
 export function TasksPage() {
   const tasks = useTasks()
+  const profileId = useProfileId()
   const change = useTaskChange()
   const today = useTaskToday()
   const [allLater, setAllLater] = useState(false)
@@ -24,7 +26,7 @@ export function TasksPage() {
   const remove = (task: Task) => { change({ op: 'delete', id: task.id }); setDeleted(task) }
 
   function add(text: string, toLater: boolean): void {
-    put({ id: crypto.randomUUID(), text, scheduledOn: toLater ? null : today, doneOn: null, createdAt: new Date().toISOString() })
+    put({ id: crypto.randomUUID(), text, scheduledOn: toLater ? null : today, doneOn: null, createdAt: new Date().toISOString(), profileId })
   }
 
   const shownLater = allLater ? later : later.slice(0, LATER_SHOWN)
