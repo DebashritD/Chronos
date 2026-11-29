@@ -106,25 +106,31 @@ describe('AccountPage', () => {
       method === 'PUT' ? jsonResponse({ username: 'bob', timezone: 'Asia/Kolkata' }) : undefined,
     )
     const { user } = renderWithProviders(<AccountPage />, { route: '/settings' })
+    expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    const sheet = screen.getByRole('dialog', { name: 'Change password' })
 
     await user.type(screen.getByLabelText('Current password'), 'old-password')
     await user.type(screen.getByLabelText('New password'), 'new-password')
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Change password' }))
 
     expect(await screen.findByText('Password changed')).toHaveAttribute('role', 'status')
-    expect(screen.getByLabelText('Current password')).toHaveValue('')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(requests(fetchMock).find((r) => r.method === 'PUT')?.body).toEqual({ currentPassword: 'old-password', newPassword: 'new-password' })
   })
 
   it('shows a wrong current password', async () => {
     stubApi(() => problemResponse(400, 'VALIDATION', 'currentPassword: is incorrect'))
     const { user } = renderWithProviders(<AccountPage />, { route: '/settings' })
+    expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    const sheet = screen.getByRole('dialog', { name: 'Change password' })
 
     await user.type(screen.getByLabelText('Current password'), 'nope-nope')
     await user.type(screen.getByLabelText('New password'), 'new-password')
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Change password' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Current password is incorrect.')
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent('Current password is incorrect.')
   })
 
   it('saves how many minimums in a row keep a streak', async () => {
@@ -148,12 +154,12 @@ describe('AccountPage', () => {
     it('turns Work on, which brings up the switch', async () => {
       const fetchMock = stubApi(({ method, url }) => (method === 'PUT' && url === '/api/profiles/work' ? jsonResponse(WORK) : undefined))
       const { user } = renderWithProviders(<AccountPage />, { route: '/settings' })
-      expect(screen.queryByRole('group', { name: 'Active profile' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('group', { name: 'Profile' })).not.toBeInTheDocument()
 
-      await user.click(screen.getByRole('checkbox', { name: 'Work profile' }))
+      await user.click(screen.getByRole('switch', { name: 'Work profile' }))
 
       expect(await screen.findByRole('button', { name: 'Work' })).toHaveAttribute('aria-pressed', 'false')
-      expect(screen.getByRole('checkbox', { name: 'Work profile' })).toBeChecked()
+      expect(screen.getByRole('switch', { name: 'Work profile' })).toHaveAttribute('aria-checked', 'true')
       expect(requests(fetchMock)).toContainEqual({ method: 'PUT', url: '/api/profiles/work', body: { enabled: true } })
     })
 
@@ -167,9 +173,9 @@ describe('AccountPage', () => {
       await user.click(screen.getByRole('button', { name: 'Save streak rule' }))
       await screen.findByText('Streak rule saved')
 
-      await user.click(screen.getByRole('button', { name: 'Rename' }))
-      await user.clear(screen.getByLabelText('Profile name'))
-      await user.type(screen.getByLabelText('Profile name'), '  Clinic ')
+      await user.click(screen.getByRole('button', { name: 'Rename Work' }))
+      await user.clear(screen.getByLabelText('Name for Work'))
+      await user.type(screen.getByLabelText('Name for Work'), '  Clinic ')
       await user.click(screen.getByRole('button', { name: 'Save name' }))
 
       expect(await screen.findByRole('button', { name: 'Clinic' })).toHaveAttribute('aria-pressed', 'true')

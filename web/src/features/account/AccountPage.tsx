@@ -1,5 +1,5 @@
 import { useIsMutating, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { FeedbackLine, type Feedback } from '../../app/FeedbackLine'
@@ -11,7 +11,9 @@ import { eyebrow, inkButton, outlineButton, section, textButton, underlineInput 
 import { browserTimezone, useSession } from '../auth/session'
 import { useHabits } from '../habits/api'
 import { NewHabitSheet } from '../habits/NewHabitSheet'
-import { ProfileSection } from '../profile/ProfileSection'
+import { ChangePasswordSheet } from './ChangePasswordSheet'
+import { ProfileSwitch } from '../profile/ProfileSwitch'
+import { ProfilesSection, StreakRuleSection } from '../profile/ProfileSection'
 import { isQueuedChange } from '../tasks/queue'
 
 /** Every timezone the browser knows, for the datalist (empty on very old browsers). */
@@ -32,8 +34,7 @@ export function AccountPage() {
   const queryClient = useQueryClient()
   const [timezone, setTimezone] = useState(me?.timezone ?? '')
   const [tzFeedback, setTzFeedback] = useState<Feedback>(null)
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
+  const [changingPassword, setChangingPassword] = useState(false)
   const [pwFeedback, setPwFeedback] = useState<Feedback>(null)
   const current = useHabits()
   const archived = useHabits('ARCHIVED')
@@ -52,23 +53,12 @@ export function AccountPage() {
     }
   }
 
-  async function changePassword(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault()
-    setPwFeedback(null)
-    try {
-      setMe(await api.put<Me>('/api/auth/me', { currentPassword, newPassword }))
-      setCurrentPassword('')
-      setNewPassword('')
-      setPwFeedback({ kind: 'ok', text: 'Password changed' })
-    } catch (err) {
-      setPwFeedback({ kind: 'error', text: messageFor(err) })
-    }
-  }
-
-  const label = 'block text-[13px] font-medium text-muted'
   return (
     <section className="max-w-lg">
-      <h1 className={eyebrow}>Account</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className={eyebrow}>Account</h1>
+        <ProfileSwitch />
+      </div>
       <div className="mt-4 flex items-center gap-4">
         <span aria-hidden="true" className="flex h-16 w-16 flex-none -rotate-6 items-center justify-center rounded-full border-2 border-accent font-display text-[34px] text-accent shadow-[inset_0_0_0_3px_var(--color-paper),inset_0_0_0_4.5px_var(--color-accent)]">
           {me?.username.charAt(0).toUpperCase()}
@@ -78,7 +68,6 @@ export function AccountPage() {
           <p className="mt-1.5 truncate font-mono text-[12px] text-muted">{me?.timezone} · day ends 00:00</p>
         </div>
       </div>
-      <ProfileSection />
       <section className={section} aria-labelledby="habits-heading">
         <div className="flex items-baseline justify-between">
           <h2 id="habits-heading" className={eyebrow}>Habits</h2>
@@ -95,6 +84,7 @@ export function AccountPage() {
         <Link to="/welcome?replay" className={`${textButton} mt-2`}>Replay intro</Link>
       </section>
       {creating && <NewHabitSheet onClose={() => setCreating(false)} />}
+      <StreakRuleSection />
       <form className={section} onSubmit={(event) => void saveTimezone(event)}>
         <h2 className={eyebrow}>Timezone</h2>
         <label htmlFor="timezone" className="sr-only">Timezone</label>
@@ -112,21 +102,20 @@ export function AccountPage() {
         </div>
         <FeedbackLine feedback={tzFeedback} />
       </form>
-      <form className={section} onSubmit={(event) => void changePassword(event)}>
-        <h2 className={eyebrow}>Change password</h2>
-        <div className="mt-3">
-          <label htmlFor="current-password" className={label}>Current password</label>
-          <input id="current-password" type="password" autoComplete="current-password" required
-            value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={underlineInput} />
-        </div>
-        <div className="mb-4 mt-3">
-          <label htmlFor="new-password" className={label}>New password</label>
-          <input id="new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={72}
-            value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={underlineInput} />
-        </div>
-        <button type="submit" className={inkButton}>Change password</button>
+      <ProfilesSection />
+      <div className={section}>
+        <button type="button" onClick={() => { setPwFeedback(null); setChangingPassword(true) }}
+          className="flex min-h-11 w-full items-center justify-between text-[15px] font-semibold text-ink">
+          Change password<ChevronRight size={20} aria-hidden="true" className="text-muted" />
+        </button>
         <FeedbackLine feedback={pwFeedback} />
-      </form>
+      </div>
+      {changingPassword && (
+        <ChangePasswordSheet onClose={() => setChangingPassword(false)} onChanged={() => {
+          setChangingPassword(false)
+          setPwFeedback({ kind: 'ok', text: 'Password changed' })
+        }} />
+      )}
       <div className="mt-8 border-t border-dashed border-rule-2 pt-5">
         <button type="button" disabled={!online} onClick={() => (unsynced > 0 ? setConfirmingLogout(true) : void logout())}
           className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-accent disabled:opacity-50">
