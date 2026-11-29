@@ -11,6 +11,7 @@ import { eyebrow, inkButton, outlineButton, section, textButton, underlineInput 
 import { browserTimezone, useSession } from '../auth/session'
 import { useHabits } from '../habits/api'
 import { NewHabitSheet } from '../habits/NewHabitSheet'
+import { AppearanceSection } from './AppearanceSection'
 import { ChangePasswordSheet } from './ChangePasswordSheet'
 import { ProfileSwitch } from '../profile/ProfileSwitch'
 import { ProfilesSection, StreakRuleSection } from '../profile/ProfileSection'
@@ -102,6 +103,7 @@ export function AccountPage() {
         </div>
         <FeedbackLine feedback={tzFeedback} />
       </form>
+      <AppearanceSection />
       <ProfilesSection />
       <div className={section}>
         <button type="button" onClick={() => { setPwFeedback(null); setChangingPassword(true) }}

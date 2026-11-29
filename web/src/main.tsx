@@ -10,6 +10,7 @@ import { YellowLimitProvider } from './app/YellowLimitProvider'
 import { SessionProvider } from './features/auth/session'
 import { resumeCheckInsOnRestore } from './features/checkin/queue'
 import { resumeTasks } from './features/tasks/queue'
+import { startTheme } from './lib/theme'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import '@fontsource/hanken-grotesk/400.css'
 import '@fontsource/hanken-grotesk/500.css'
@@ -20,6 +21,8 @@ import './index.css'
 
 // TanStack assumes online until an `offline` event; a cold offline launch must pause instead of retrying.
 onlineManager.setOnline(navigator.onLine)
+
+startTheme()
 
 const queryClient = createQueryClient()
 const persister = createPersister()

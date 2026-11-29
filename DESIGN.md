@@ -5,6 +5,7 @@ colors:
   paper: "#f7f3ea"
   paper-2: "#e9e2d4"
   binding: "#2c2a27"
+  on-binding: "#f7f3ea"
   ink: "#1d1b18"
   muted: "#665e53"
   faint: "#a89f8f"
@@ -178,6 +179,7 @@ Warm off-white paper and near-black ink, with mark colours that look like stamp-
 - **Sheet Paper** (paper): the page sheet, dialogs and the cell picker.
 - **Underleaf** (paper-2): the body behind the sheet, the mobile tab bar, the holes punched in the binding, pressed states on icon and choice buttons.
 - **Binding Board** (binding): the top strip and PWA theme colour; at 45% it is the backdrop behind sheets and dialogs.
+- **Binding Type** (on-binding): the wordmark and desktop tabs on the binding. It stays light in both themes.
 - **Ink** (ink): primary text, filled buttons, focus outlines.
 - **Pencil** (muted): secondary text, notes, inactive tabs, meta lines.
 - **Faint Pencil** (faint): decorative only, never text: dashed dividers between Today's choice buttons, the paused dash, the month calendar's unmarked-day ring, and the strikethrough line on done tasks.
@@ -189,6 +191,13 @@ Warm off-white paper and near-black ink, with mark colours that look like stamp-
 **The Ink-Only Text Rule.** Text uses ink, muted, accent, cell-green, yellow-ink or cell-red, each at least 4.5:1 on paper. Text never uses cell-yellow or faint.
 
 **The Colour Belongs to Marks Rule.** Green, mustard and red appear only on marks, stamps, counts and the score scale. Chrome and surfaces stay paper, ink and rules.
+
+### Dark theme ("Lamplight")
+The same pad read under a lamp: warm charcoal paper, not black, and cream ink. Only the token values change. Every component uses the same roles, so nothing is restyled per screen.
+- **Values:** paper `#1d1b18`, paper-2 `#28251f`, binding `#0e0d0b`, on-binding `#efe8da`, ink `#efe8da`, muted `#a99f8e`, faint `#6f675a`, ring `#8c8375`, rule `#2d2a25`, rule-2 `#3b3730`, accent `#e8694d`, cell-green `#3fae6a`, cell-yellow `#d9a21f`, yellow-ink `#e2b13e`, cell-red `#ee6548`, and score-0..4 `#ee6548` `#e98a3a` `#d9a21f` `#97b843` `#3fae6a`. Each text colour stays at or above 4.5:1 on paper.
+- **Mechanism:** the overrides live in `:root[data-theme='dark']` in `@layer base` with `color-scheme: dark`. The stacked sheet edges and the select chevron each have a dark variant.
+- **Choice:** a System / Light / Dark segmented control under Appearance on Me. The active segment is filled ink. It is stored per device in localStorage `theme`, and System removes the key and follows `prefers-color-scheme` live.
+- **No flash:** an inline script in `index.html` sets `data-theme` and the `theme-color` meta (`#2c2a27` light, `#0e0d0b` dark) before first paint.
 
 ## Typography
 
@@ -257,7 +266,7 @@ Plain and pressable, like a pen on paper.
 
 ### Navigation
 - **Phone:** a `paper-2` bar with four text tabs in the order Today · Tasks · Progress · Me, in 13 px Hanken Grotesk 600, no icons. Inactive tabs are muted; the active one is ink with a 2 px accent underline.
-- **Desktop:** the same four tabs in the binding, paper at 65% when inactive and full paper with an accent underline when active.
+- **Desktop:** the same four tabs in the binding, on-binding at 65% when inactive and full on-binding with an accent underline when active.
 - **Manage habits** is reached from Me (an outline button on the Me sheet opens `/habits`), not a tab; Me stays lit while it is open.
 - **Habit edit** opens a bottom sheet ("Edit {name}") with the texts and the yellow limit, then the schedule in mono with a "Change schedule" text button (active habits only). That button expands a "New schedule" section in the same sheet (never a sheet on a sheet). It explains that the old habit moves to Archived and a new one starts today, keeping the run. The submit becomes "Start new schedule", disabled until the schedule differs, and "Keep {current}" collapses it. Archived rows add a trash icon before Restore. It opens a "Delete {name}?" sheet with an outline Cancel and an accent-filled "Delete forever" that fills the rest of the row.
 - **View toggles** (Week / Month) use the same text-and-underline pattern. Habit frequency is a native `<select>` on an underline with a chevron (`.select-chevron`), not a toggle.
@@ -318,4 +327,4 @@ Six screens on a single sheet under the binding, with no tab bar. The top row ha
 - **Don't** use cell-yellow or faint for text; Minimum text is yellow-ink.
 - **Don't** use "yellow" or "green" in copy; "red" appears only in "No red" / "off red".
 - **Don't** set Bricolage below 600, above 700, or for sentences.
-- **Don't** add a dark theme or a second accent colour.
+- **Don't** add a second accent colour, or a dark theme other than Lamplight.

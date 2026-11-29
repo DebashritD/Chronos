@@ -85,6 +85,20 @@ describe('AccountPage', () => {
     expect(screen.getByLabelText('Timezone')).toHaveValue('Asia/Kolkata')
   })
 
+  it('switches the appearance on this device', async () => {
+    stubApi(() => undefined)
+    const { user } = renderWithProviders(<AccountPage />, { route: '/settings' })
+    const appearance = screen.getByRole('group', { name: 'Appearance' })
+    expect(within(appearance).getByRole('button', { name: 'System' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(within(appearance).getByRole('button', { name: 'Dark' }))
+    expect(within(appearance).getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('theme')).toBe('dark')
+    await user.click(within(appearance).getByRole('button', { name: 'Light' }))
+    expect(document.documentElement.dataset.theme).toBe('light')
+    localStorage.removeItem('theme')
+  })
+
   it('saves the timezone, defaulting to this device', async () => {
     const fetchMock = stubApi(({ method, body }) =>
       method === 'PUT' ? jsonResponse({ username: 'bob', ...(body as object) }) : undefined,

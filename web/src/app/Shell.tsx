@@ -8,7 +8,7 @@ import { SyncToast } from './SyncToast'
 
 function topTabClass({ isActive }: { isActive: boolean }): string {
   return `flex h-full items-center border-b-2 text-[14px] font-semibold transition-colors ${
-    isActive ? 'border-accent text-paper' : 'border-transparent text-paper/65 hover:text-paper'
+    isActive ? 'border-accent text-on-binding' : 'border-transparent text-on-binding/65 hover:text-on-binding'
   }`
 }
 
@@ -23,7 +23,7 @@ export function Shell() {
     <div className="min-h-screen bg-paper-2 text-ink">
       <header className="binding sticky top-0 z-10 pt-[env(safe-area-inset-top)] md:bg-none">
         <div className="mx-auto flex h-9 max-w-[1080px] items-center px-6 md:h-14 md:px-10">
-          <span className="hidden text-paper md:block"><Logo /></span>
+          <span className="hidden text-on-binding md:block"><Logo /></span>
           <nav aria-label="Primary" className="ml-auto hidden h-full gap-8 md:flex">
             {TABS.map((tab) => {
               const active = isTabActive(tab, pathname)

@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
-/* Calendar pad (light only). See docs/superpowers/specs/2026-11-25-calendar-pad-redesign-design.md */
+/* Calendar pad. Light tokens here; the dark pad overrides them below. See docs/superpowers/specs/2026-11-25-calendar-pad-redesign-design.md */
 @theme {
   --color-paper: #f7f3ea;
   --color-paper-2: #e9e2d4;
   --color-binding: #2c2a27;
+  /* Text on the binding strip: stays light in both themes */
+  --color-on-binding: #f7f3ea;
   --color-ink: #1d1b18;
   --color-muted: #665e53;
   /* Decorative only (future circles, dashed dividers): never text */
@@ -40,6 +42,33 @@
 
 :root {
   color-scheme: light;
+}
+
+/* Lamplight: the same pad at night. Text tokens keep ≥ 4.5:1 on paper and paper-2; marks are lifted to read on dark. */
+@layer base {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-paper: #1d1b18;
+    --color-paper-2: #28251f;
+    --color-binding: #0e0d0b;
+    --color-on-binding: #efe8da;
+    --color-ink: #efe8da;
+    --color-muted: #a99f8e;
+    --color-faint: #6f675a;
+    --color-ring: #8c8375;
+    --color-rule: #2d2a25;
+    --color-rule-2: #3b3730;
+    --color-accent: #e8694d;
+    --color-cell-green: #3fae6a;
+    --color-cell-yellow: #d9a21f;
+    --color-yellow-ink: #e2b13e;
+    --color-cell-red: #ee6548;
+    --color-score-0: #ee6548;
+    --color-score-1: #e98a3a;
+    --color-score-2: #d9a21f;
+    --color-score-3: #97b843;
+    --color-score-4: #3fae6a;
+  }
 }
 
 body {
@@ -84,6 +113,9 @@ body {
   .sheet-edges {
     box-shadow: 0 2px 0 #ddd5c4, 0 4px 0 #f1ebdf, 0 6px 0 #d8cfbe, 0 8px 0 #efe8da, 0 10px 0 #d3c9b6;
   }
+  :root[data-theme='dark'] .sheet-edges {
+    box-shadow: 0 2px 0 #12110f, 0 4px 0 #24211d, 0 6px 0 #100f0d, 0 8px 0 #211e1a, 0 10px 0 #0e0d0b;
+  }
   /* Unmarked share in the distribution bar; paused periods */
   .hatched {
     background: repeating-linear-gradient(45deg, var(--color-rule-2) 0 3px, transparent 3px 6px);
@@ -91,6 +123,9 @@ body {
   /* Down-chevron for a native select with appearance-none; stroke is the muted token */
   .select-chevron {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23665e53' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  :root[data-theme='dark'] .select-chevron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23a99f8e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   /* Double-bordered rubber stamp; colour comes from `color` */
   .stamp {
