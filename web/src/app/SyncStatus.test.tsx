@@ -2,9 +2,10 @@ import { MutationObserver, onlineManager } from '@tanstack/react-query'
 import { act, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { stubApi } from '../test/http'
-import { renderWithProviders } from '../test/utils'
+import { BOB, renderWithProviders } from '../test/utils'
 import { CHECK_IN_KEY } from '../features/checkin/queue'
 import type { CheckInVars } from '../features/checkin/patchWeek'
+import type { Profile } from '../api/types'
 import { SyncStatus, syncStatusText } from './SyncStatus'
 
 describe('syncStatusText', () => {
@@ -36,5 +37,17 @@ describe('SyncStatus', () => {
     })
     expect(await screen.findByText('Offline · 1 waiting to sync')).toBeInTheDocument()
     queryClient.getMutationCache().clear()
+  })
+  it('floats top-right, but drops to its own line while the profile switch holds that corner', () => {
+    stubApi(() => undefined)
+    act(() => onlineManager.setOnline(false))
+    const { unmount } = renderWithProviders(<SyncStatus />)
+    expect(screen.getByText('Offline')).toHaveClass('absolute')
+    unmount()
+
+    const work: Profile = { id: 2, position: 2, name: 'Work', maxYellows: 2, enabled: true }
+    renderWithProviders(<SyncStatus />, { me: { ...BOB, profiles: [...(BOB.profiles ?? []), work] } })
+    expect(screen.getByText('Offline')).not.toHaveClass('absolute')
+    expect(screen.getByText('Offline')).toHaveClass('text-right')
   })
 })
