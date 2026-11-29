@@ -105,7 +105,8 @@ class AuthIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.username").value("bob"))
                 .andExpect(jsonPath("$.timezone").value(ZONE))
                 .andExpect(header().string("Set-Cookie", allOf(
-                        containsString("SESSION="), containsString("HttpOnly"), containsString("SameSite=Lax"))))
+                        containsString("SESSION="), containsString("HttpOnly"), containsString("SameSite=Lax"),
+                        containsString("Max-Age=31536000"))))
                 .andReturn().getResponse().getCookie("SESSION");
 
         mvc.perform(get("/api/auth/me").cookie(session)).andExpect(status().isOk());
