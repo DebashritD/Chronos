@@ -43,7 +43,7 @@ public class TaskService {
         // The phone's own time keeps an offline add (or an Undo) in its place; never later than now.
         Instant now = clock.instant();
         Instant createdAt = body.createdAt() == null || body.createdAt().isAfter(now) ? now : body.createdAt();
-        return tasks.upsert(id, userId, profile, body.text().strip(), body.scheduledOn(), body.doneOn(), createdAt)
+        return tasks.upsert(id, userId, profile, body.text().strip(), body.scheduledOn(), body.doneOn(), createdAt, body.position())
                 .orElseThrow(() -> ApiException.notFound("Task"));
     }
 

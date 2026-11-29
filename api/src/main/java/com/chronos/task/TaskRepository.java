@@ -24,17 +24,17 @@ public class TaskRepository {
      * Empty when the id belongs to another user: the conflict update is skipped and nothing is returned.
      * {@code createdAt} and {@code profileId} are only written on insert, so an existing task never moves profile.
      */
-    public Optional<Task> upsert(UUID id, long userId, long profileId, String text, LocalDate scheduledOn, LocalDate doneOn, Instant createdAt) {
+    public Optional<Task> upsert(UUID id, long userId, long profileId, String text, LocalDate scheduledOn, LocalDate doneOn, Instant createdAt, Double position) {
         return jdbc.sql("""
-                        INSERT INTO task (id, user_id, profile_id, text, scheduled_on, done_on, created_at)
-                        VALUES (:id, :userId, :profileId, :text, :scheduledOn, :doneOn, :createdAt)
+                        INSERT INTO task (id, user_id, profile_id, text, scheduled_on, done_on, created_at, position)
+                        VALUES (:id, :userId, :profileId, :text, :scheduledOn, :doneOn, :createdAt, :position)
                         ON CONFLICT (id) DO UPDATE
-                          SET text = EXCLUDED.text, scheduled_on = EXCLUDED.scheduled_on, done_on = EXCLUDED.done_on
+                          SET text = EXCLUDED.text, scheduled_on = EXCLUDED.scheduled_on, done_on = EXCLUDED.done_on, position = EXCLUDED.position
                           WHERE task.user_id = EXCLUDED.user_id
                         RETURNING *
                         """)
                 .param("id", id).param("userId", userId).param("profileId", profileId).param("text", text)
-                .param("scheduledOn", scheduledOn).param("doneOn", doneOn)
+                .param("scheduledOn", scheduledOn).param("doneOn", doneOn).param("position", position)
                 .param("createdAt", OffsetDateTime.ofInstant(createdAt, ZoneOffset.UTC))
                 .query(Task.class)
                 .optional();

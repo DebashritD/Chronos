@@ -66,6 +66,18 @@ class TaskIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void savesAndClearsAPosition() throws Exception {
+        UUID id = UUID.randomUUID();
+        mvc.perform(save(bob, id, "{\"text\": \"Ranked\", \"position\": 1.5}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.position").value(1.5));
+        mvc.perform(save(bob, id, "{\"text\": \"Ranked\", \"position\": -2000.25}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.position").value(-2000.25));
+        mvc.perform(get("/api/tasks").with(as(bob))).andExpect(jsonPath("$[0].position").value(-2000.25));
+        mvc.perform(save(bob, id, "{\"text\": \"Ranked\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.position").doesNotExist());
+    }
+
+    @Test
     void keepsThePhonesCreatedAtAndNeverChangesIt() throws Exception {
         UUID id = UUID.randomUUID();
         mvc.perform(save(bob, id, "{\"text\": \"Offline\", \"createdAt\": \"2026-11-16T04:00:00Z\"}"))
