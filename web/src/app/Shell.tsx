@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router'
+import { useProfileId } from '../features/profile/useProfile'
 import { Logo } from './Logo'
 import { SwipeTabs } from './SwipeTabs'
 import { isTabActive, TABS } from './tabs'
@@ -17,6 +18,7 @@ function topTabClass({ isActive }: { isActive: boolean }): string {
  */
 export function Shell() {
   const { pathname } = useLocation()
+  const profileId = useProfileId()
   return (
     <div className="min-h-screen bg-paper-2 text-ink">
       <header className="binding sticky top-0 z-10 pt-[env(safe-area-inset-top)] md:bg-none">
@@ -34,7 +36,8 @@ export function Shell() {
         </div>
       </header>
       <main className="perforated sheet-edges mx-auto w-full max-w-[1080px] bg-paper px-6 pt-7 pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:flex max-md:min-h-[calc(100dvh-2.25rem)] max-md:flex-col md:mb-10 md:px-10 md:pt-10 md:pb-12">
-        <SwipeTabs />
+        {/* Keyed by profile, so switching closes any open picker or sheet and keeps the tab. */}
+        <SwipeTabs key={profileId ?? 0} />
       </main>
       <WakingNotice />
       <SyncToast />

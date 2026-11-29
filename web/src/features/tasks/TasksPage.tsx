@@ -1,3 +1,4 @@
+import { ProfileSwitch } from '../profile/ProfileSwitch'
 import { useCallback, useState } from 'react'
 import type { Task } from '../../api/types'
 import { SyncStatus } from '../../app/SyncStatus'
@@ -32,7 +33,10 @@ export function TasksPage() {
   const shownLater = allLater ? later : later.slice(0, LATER_SHOWN)
   return (
     <section className="relative max-w-xl">
-      <p className={eyebrow}>{formatWeekday(today)} {dayOfMonth(today)}</p>
+      <div className="flex items-center justify-between gap-4">
+        <p className={eyebrow}>{formatWeekday(today)} {dayOfMonth(today)}</p>
+        <ProfileSwitch />
+      </div>
       <div className="flex items-baseline justify-between gap-4">
         <h1 className={pageTitle}>Tasks</h1>
         {open.length + done.length > 0 && (

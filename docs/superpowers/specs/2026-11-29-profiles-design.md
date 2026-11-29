@@ -43,7 +43,7 @@ profile(id BIGSERIAL PK, user_id FK app_user ON DELETE CASCADE, position SMALLIN
 - **Offline queue.** Habits and tasks carry `profileId`. A queued task change sends its own task's `profileId`, so it lands in the right profile after a switch.
 - **ProfileSwitch (A2).** Two small uppercase labels (11px, 600, 0.2em tracking). The active one is ink with the 2px accent underline used by the tab bar; the other is `faint`. Each label has a tap target of at least 44px. It's rendered only when Work is enabled, and it has `role="group"` with `aria-pressed` on each label.
   - Today: in the right header column above the month, so the header height doesn't change.
-  - Tasks and Progress: on the right of the title row.
+  - Tasks and Progress: on the right of the eyebrow line (Tasks keeps its "x of y done" count on the title row).
 - **Me → Profile section** (top of Me):
   - the switch, as two equal buttons;
   - a "Work profile" on/off toggle;

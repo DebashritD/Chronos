@@ -1,3 +1,4 @@
+import { ProfileSwitch } from '../profile/ProfileSwitch'
 import { useCallback, useRef, type SyntheticEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { SyncStatus } from '../../app/SyncStatus'
@@ -38,7 +39,10 @@ export function ProgressPage() {
   )
   return (
     <section className="relative max-w-3xl" onFocusCapture={releaseFocus} onPointerDownCapture={releaseFocus} onClickCapture={releaseFocus} onKeyDownCapture={releaseFocus}>
-      <h1 className={eyebrow}>Progress</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className={eyebrow}>Progress</h1>
+        <ProfileSwitch />
+      </div>
       <SyncStatus />
       {isMonth ? <MonthPanel toggle={toggle} /> : <WeekPanel toggle={toggle} />}
     </section>

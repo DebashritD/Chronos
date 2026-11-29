@@ -1,3 +1,4 @@
+import { ProfileSwitch } from '../profile/ProfileSwitch'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -85,15 +86,16 @@ export function TodayPage() {
         <h1 className="sr-only">Today</h1>
         <p className="sr-only">{formatLongDay(data.today)}</p>
         {summary.countdown && <p className="sr-only">{summary.countdown.text}</p>}
-        <header aria-hidden="true" className="flex items-end justify-between gap-4">
-          <div>
+        <header className="flex items-end justify-between gap-4">
+          <div aria-hidden="true">
             <p className={eyebrow}>{formatWeekday(data.today)}</p>
             <p className="font-display text-[78px] leading-[0.85] font-bold tracking-[-0.04em] text-ink">{dayOfMonth(data.today)}</p>
           </div>
-          <div className="pb-2 text-right">
-            <p className="text-[14px] text-muted">{formatMonth(data.today.slice(0, 7))}</p>
+          <div className="flex flex-col items-end pb-2 text-right">
+            <ProfileSwitch className="mb-1" />
+            <p aria-hidden="true" className="text-[14px] text-muted">{formatMonth(data.today.slice(0, 7))}</p>
             {summary.countdown && (
-              <p className={`font-mono text-[15px] font-medium ${summary.countdown.urgent ? 'text-accent' : 'text-ink'}`}>
+              <p aria-hidden="true" className={`font-mono text-[15px] font-medium ${summary.countdown.urgent ? 'text-accent' : 'text-ink'}`}>
                 {summary.countdown.text}
               </p>
             )}
