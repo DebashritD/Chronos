@@ -8,6 +8,7 @@ import { brightness } from '../../lib/brightness'
 import { STATE_LABEL } from '../../lib/cells'
 import { eyebrow } from '../../lib/ui'
 import { useSession } from '../auth/session'
+import { useProfile } from '../profile/useProfile'
 import { PLAYGROUND_DAYS, playgroundStreak } from './playground'
 import { Hint, primaryButton, StepFooter, StepHeading } from './ui'
 
@@ -24,7 +25,8 @@ const grid = 'grid grid-cols-[5.2rem_repeat(7,minmax(0,1fr))] items-center'
 /** A sample week on Progress to play with, plus the real "Minimums allowed in a row" setting. */
 export function PlaygroundStep({ onNext }: { onNext(): void }) {
   const { me, setMe } = useSession()
-  const saved = me?.maxYellows ?? 2
+  // New accounts start in Personal, so this is Personal's rule.
+  const saved = useProfile().personal?.maxYellows ?? me?.maxYellows ?? 2
   const [marks, setMarks] = useState(START)
   const [limit, setLimit] = useState(saved)
   const [tapped, setTapped] = useState(false)

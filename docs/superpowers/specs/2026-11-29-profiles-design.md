@@ -41,7 +41,7 @@ profile(id BIGSERIAL PK, user_id FK app_user ON DELETE CASCADE, position SMALLIN
 - **Profile state.** `useProfile()` returns `{active, profiles, setActive}`. The active id is saved in localStorage under `chronos.profile` and cleared on logout. It resolves to Personal when the saved id isn't an enabled profile. A helper `withProfile(path)` appends `?profile=`.
 - **Cache.** Query keys for habits, tasks and stats include the profile id, e.g. `['habits', pid, status]`. The `['stats']` and `['habits']` invalidation prefixes still match. Switching shows the cached data for that profile right away.
 - **Offline queue.** Habits and tasks carry `profileId`. A queued task change sends its own task's `profileId`, so it lands in the right profile after a switch.
-- **ProfileSwitch (A2).** Two small uppercase labels (11px, 600, 0.2em tracking). The active one is ink with the 2px accent underline used by the tab bar; the other is `faint`. Each label has a tap target of at least 44px. It's rendered only when Work is enabled, and it has `role="group"` with `aria-pressed` on each label.
+- **ProfileSwitch (A2).** Two small uppercase labels (11px, 600, 0.2em tracking). The active one is ink with the 2px accent underline used by the tab bar; the other is `muted` (DESIGN.md keeps text off `faint`). Each label has a tap target of at least 44px. It's rendered only when Work is enabled, and it has `role="group"` with `aria-pressed` on each label.
   - Today: in the right header column above the month, so the header height doesn't change.
   - Tasks and Progress: on the right of the eyebrow line (Tasks keeps its "x of y done" count on the title row).
 - **Me → Profile section** (top of Me):

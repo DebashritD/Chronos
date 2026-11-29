@@ -2,7 +2,7 @@ import { useIsMutating, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { Stepper } from '../../app/Stepper'
+import { FeedbackLine, type Feedback } from '../../app/FeedbackLine'
 import { api } from '../../api/client'
 import { messageFor } from '../../api/errors'
 import type { Me } from '../../api/types'
@@ -11,16 +11,8 @@ import { eyebrow, inkButton, outlineButton, section, textButton, underlineInput 
 import { browserTimezone, useSession } from '../auth/session'
 import { useHabits } from '../habits/api'
 import { NewHabitSheet } from '../habits/NewHabitSheet'
+import { ProfileSection } from '../profile/ProfileSection'
 import { isQueuedChange } from '../tasks/queue'
-
-type Feedback = { kind: 'ok' | 'error'; text: string } | null
-
-function FeedbackLine({ feedback }: { feedback: Feedback }) {
-  if (!feedback) return null
-  return feedback.kind === 'ok'
-    ? <p role="status" className="mt-3 text-sm text-cell-green">{feedback.text}</p>
-    : <p role="alert" className="mt-3 text-sm text-cell-red">{feedback.text}</p>
-}
 
 /** Every timezone the browser knows, for the datalist (empty on very old browsers). */
 function timezones(): string[] {
@@ -40,8 +32,6 @@ export function AccountPage() {
   const queryClient = useQueryClient()
   const [timezone, setTimezone] = useState(me?.timezone ?? '')
   const [tzFeedback, setTzFeedback] = useState<Feedback>(null)
-  const [maxYellows, setMaxYellows] = useState(me?.maxYellows ?? 2)
-  const [ruleFeedback, setRuleFeedback] = useState<Feedback>(null)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [pwFeedback, setPwFeedback] = useState<Feedback>(null)
@@ -59,18 +49,6 @@ export function AccountPage() {
       setTzFeedback({ kind: 'ok', text: 'Timezone saved' })
     } catch (err) {
       setTzFeedback({ kind: 'error', text: messageFor(err) })
-    }
-  }
-
-  async function saveStreakRule(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault()
-    setRuleFeedback(null)
-    try {
-      setMe(await api.put<Me>('/api/auth/me', { maxYellows: maxYellows }))
-      await queryClient.invalidateQueries({ queryKey: ['stats'] })
-      setRuleFeedback({ kind: 'ok', text: 'Streak rule saved' })
-    } catch (err) {
-      setRuleFeedback({ kind: 'error', text: messageFor(err) })
     }
   }
 
@@ -100,6 +78,7 @@ export function AccountPage() {
           <p className="mt-1.5 truncate font-mono text-[12px] text-muted">{me?.timezone} · day ends 00:00</p>
         </div>
       </div>
+      <ProfileSection />
       <section className={section} aria-labelledby="habits-heading">
         <div className="flex items-baseline justify-between">
           <h2 id="habits-heading" className={eyebrow}>Habits</h2>
@@ -116,14 +95,6 @@ export function AccountPage() {
         <Link to="/welcome?replay" className={`${textButton} mt-2`}>Replay intro</Link>
       </section>
       {creating && <NewHabitSheet onClose={() => setCreating(false)} />}
-      <form className={section} onSubmit={(event) => void saveStreakRule(event)}>
-        <h2 className={eyebrow}>Streak rule</h2>
-        <p id="max-yellows-label" className="mt-3 font-display text-[19px] text-ink">Minimums allowed in a row</p>
-        <div className="mt-3"><Stepper value={maxYellows} min={1} max={7} labelledBy="max-yellows-label" onChange={setMaxYellows} /></div>
-        <p className="mt-2 text-[12px] text-muted">For habits with the limit on, one more minimum starts the streak over.</p>
-        <button type="submit" className={`${inkButton} mt-4`}>Save streak rule</button>
-        <FeedbackLine feedback={ruleFeedback} />
-      </form>
       <form className={section} onSubmit={(event) => void saveTimezone(event)}>
         <h2 className={eyebrow}>Timezone</h2>
         <label htmlFor="timezone" className="sr-only">Timezone</label>

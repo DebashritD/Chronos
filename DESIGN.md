@@ -282,6 +282,9 @@ Today's open row: a display name, a mono streak line, then three equal 44 px but
 ### Task row
 An 18px circle that matches the habit marks: an open `ring` circle until done, then the solid green Target circle. The text is Hanken 15px (the add and edit inputs stay 16px so iOS doesn't zoom). Done rows are struck through in `muted` with a `faint` line and sink below open rows. The carry-over age is mono 12px muted ("carried 3 days"). Later rows have a dashed `ring` circle and a "Do today" text button. Swiping left shows an ink panel ("Move to Later", then "Delete"; Later rows show only "Delete"), and deleting shows an Undo bar for 5s. While a row is being edited, "Later" (open rows) and "Delete" text buttons follow the input, so mouse, keyboard and screen-reader users can do the same without a swipe.
 
+### Profile switch
+Shown only while the Work profile is on. Two uppercase labels (11px, 600, 0.2em tracking) with the tab bar's language: the active profile is ink over a 2px accent underline, the other is `muted`. Each label has a 44px tap target, and negative margins keep its row from growing. On Today it sits above the month in the right header column; on Tasks and Progress it sits at the right end of the eyebrow line. Me has the same choice as two equal buttons (active ink, other outline) at the top of its Profile section, with Rename, the per-profile "Minimums allowed in a row" stepper and the "Work profile" checkbox. Switching remounts the tab, so any open picker or sheet closes.
+
 ### Distribution Bar
 A full-width rounded bar split Target / Minimum / Missed, with the unmarked share hatched, over a mono legend that repeats each shape with its count.
 

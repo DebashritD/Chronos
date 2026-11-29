@@ -11,7 +11,7 @@ import { Mark } from '../../app/Mark'
 import { useIsNeighbour } from '../../app/neighbour'
 import { inkButton, eyebrow, iconButton, pageTitle } from '../../lib/ui'
 import { MOBILE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
-import { useSession } from '../auth/session'
+import { useProfile } from '../profile/useProfile'
 import { useStreaks } from '../stats/api'
 import { useHabitAction, useHabits, useUpdateHabit, type HabitAction } from './api'
 import { HabitForm } from './HabitForm'
@@ -37,7 +37,7 @@ function Rule({ kind, term, detail, faded }: { kind: 'GREEN' | 'YELLOW'; term: s
 }
 
 export function HabitsPage() {
-  const { me } = useSession()
+  const { maxYellows } = useProfile()
   const current = useHabits()
   const archived = useHabits('ARCHIVED')
   const updateHabit = useUpdateHabit()
@@ -84,7 +84,7 @@ export function HabitsPage() {
           <p className="mt-1.5 font-mono text-[11px] text-muted">
             {frequencyLabel(habit.frequency, habit.intervalDays).toLowerCase()} · since {formatDayMonth(habit.startDate)}
             {!isArchived && run !== undefined && <> · <b className={`font-medium text-ink ${isPaused ? 'opacity-50' : ''}`}>{run}</b> run</>}
-            {habit.yellowCap && ` · ≤${me?.maxYellows ?? 2} minimums`}
+            {habit.yellowCap && ` · ≤${maxYellows} minimums`}
           </p>
           <dl className="mt-2 grid gap-1">
             <Rule kind="GREEN" term="Target" detail={habit.targetText} faded={isArchived || isPaused} />

@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { messageFor } from '../../api/errors'
 import type { Frequency, Habit, NewHabit } from '../../api/types'
 import { inkButton, outlineButton, underlineInput } from '../../lib/ui'
-import { useSession } from '../auth/session'
+import { useProfile } from '../profile/useProfile'
 
 interface HabitFormProps {
   /** When set, the form edits this habit's texts and yellow limit; schedule fields are hidden (they're immutable). */
@@ -15,7 +15,7 @@ interface HabitFormProps {
 }
 
 export function HabitForm({ habit, submitLabel, onSubmit, onCancel, bare = false }: HabitFormProps) {
-  const { me } = useSession()
+  const { maxYellows } = useProfile()
   const yellowCapId = useId()
   const [name, setName] = useState(habit?.name ?? '')
   const [minText, setMinText] = useState(habit?.minText ?? '')
@@ -98,7 +98,7 @@ export function HabitForm({ habit, submitLabel, onSubmit, onCancel, bare = false
           className="mt-0.5 h-5 w-5 accent-ink" />
         <span>
           <span id={yellowCapId} className="block text-[14px] font-medium text-ink">Limit minimums in a row</span>
-          <span id={`${yellowCapId}-hint`} className="block text-[12px] text-muted">Up to {me?.maxYellows ?? 2} in a row keep your streak.</span>
+          <span id={`${yellowCapId}-hint`} className="block text-[12px] text-muted">Up to {maxYellows} in a row keep your streak.</span>
         </span>
       </label>
       {error && <p role="alert" className="mb-3 text-sm text-cell-red">{error}</p>}

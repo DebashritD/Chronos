@@ -62,7 +62,7 @@ async function parseErrorBody(res: Response): Promise<{ code: string | null; det
 }
 
 async function request<T>(
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   options: { params?: Record<string, string | number | undefined>; body?: unknown } = {},
 ): Promise<T> {
@@ -118,6 +118,9 @@ export const api = {
   },
   put<T>(path: string, body: unknown): Promise<T> {
     return request<T>('PUT', path, { body })
+  },
+  patch<T>(path: string, body: unknown): Promise<T> {
+    return request<T>('PATCH', path, { body })
   },
   del(path: string): Promise<void> {
     return request<void>('DELETE', path)

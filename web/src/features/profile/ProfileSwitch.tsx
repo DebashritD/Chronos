@@ -15,7 +15,7 @@ export function ProfileSwitch({ className = '' }: { className?: string }) {
         return (
           <button key={p.id} type="button" aria-pressed={on} onClick={() => setActive(p.id)}
             className="flex min-h-11 items-center text-[11px] font-semibold tracking-[0.2em] uppercase">
-            <span className={`border-b-2 pb-0.5 ${on ? 'border-accent text-ink' : 'border-transparent text-faint hover:text-muted'}`}>
+            <span className={`border-b-2 pb-0.5 ${on ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
               {p.name}
             </span>
           </button>

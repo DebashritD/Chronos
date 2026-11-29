@@ -1,12 +1,17 @@
 import { MutationObserver, onlineManager } from '@tanstack/react-query'
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Habit } from '../../api/types'
+import type { Habit, Me, Profile } from '../../api/types'
+import { clearActiveProfile, saveActiveProfile } from '../../lib/activeProfile'
 import { browserTimezone } from '../auth/session'
 import type { CheckInVars } from '../checkin/patchWeek'
 import { CHECK_IN_KEY } from '../checkin/queue'
 import { jsonResponse, problemResponse, requests, stubApi } from '../../test/http'
-import { renderWithProviders } from '../../test/utils'
+import { BOB, renderWithProviders } from '../../test/utils'
+
+const PERSONAL: Profile = { id: 1, position: 1, name: 'Personal', maxYellows: 2, enabled: true }
+const WORK: Profile = { id: 7, position: 2, name: 'Work', maxYellows: 4, enabled: true }
+const WORK_ON: Me = { ...BOB, profiles: [PERSONAL, WORK] }
 import { AccountPage, unsyncedMarksCopy } from './AccountPage'
 
 describe('AccountPage', () => {
@@ -124,7 +129,7 @@ describe('AccountPage', () => {
 
   it('saves how many minimums in a row keep a streak', async () => {
     const fetchMock = stubApi(({ method }) =>
-      method === 'PUT' ? jsonResponse({ username: 'bob', timezone: 'Asia/Kolkata', maxYellows: 3 }) : undefined,
+      method === 'PATCH' ? jsonResponse({ ...PERSONAL, maxYellows: 3 }) : undefined,
     )
     const { user } = renderWithProviders(<AccountPage />, { route: '/settings' })
 
@@ -134,7 +139,45 @@ describe('AccountPage', () => {
     await user.click(screen.getByRole('button', { name: 'Save streak rule' }))
 
     expect(await screen.findByText('Streak rule saved')).toHaveAttribute('role', 'status')
-    expect(requests(fetchMock)).toContainEqual({ method: 'PUT', url: '/api/auth/me', body: { maxYellows: 3 } })
+    expect(requests(fetchMock)).toContainEqual({ method: 'PATCH', url: '/api/profiles/1', body: { maxYellows: 3 } })
+  })
+
+  describe('Profile', () => {
+    afterEach(() => clearActiveProfile())
+
+    it('turns Work on, which brings up the switch', async () => {
+      const fetchMock = stubApi(({ method, url }) => (method === 'PUT' && url === '/api/profiles/work' ? jsonResponse(WORK) : undefined))
+      const { user } = renderWithProviders(<AccountPage />, { route: '/settings' })
+      expect(screen.queryByRole('group', { name: 'Active profile' })).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('checkbox', { name: 'Work profile' }))
+
+      expect(await screen.findByRole('button', { name: 'Work' })).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.getByRole('checkbox', { name: 'Work profile' })).toBeChecked()
+      expect(requests(fetchMock)).toContainEqual({ method: 'PUT', url: '/api/profiles/work', body: { enabled: true } })
+    })
+
+    it('saves the streak rule and a new name to the active profile', async () => {
+      saveActiveProfile(7)
+      const fetchMock = stubApi(({ method, body }) => (method === 'PATCH' ? jsonResponse({ ...WORK, ...(body as object) }) : undefined))
+      const { user } = renderWithProviders(<AccountPage />, { route: '/settings', me: WORK_ON })
+      expect(screen.getByRole('status', { name: 'Minimums allowed in a row' })).toHaveTextContent('4')
+
+      await user.click(screen.getByRole('button', { name: 'Fewer' }))
+      await user.click(screen.getByRole('button', { name: 'Save streak rule' }))
+      await screen.findByText('Streak rule saved')
+
+      await user.click(screen.getByRole('button', { name: 'Rename' }))
+      await user.clear(screen.getByLabelText('Profile name'))
+      await user.type(screen.getByLabelText('Profile name'), '  Clinic ')
+      await user.click(screen.getByRole('button', { name: 'Save name' }))
+
+      expect(await screen.findByRole('button', { name: 'Clinic' })).toHaveAttribute('aria-pressed', 'true')
+      expect(requests(fetchMock).filter((r) => r.method === 'PATCH')).toEqual([
+        { method: 'PATCH', url: '/api/profiles/7', body: { maxYellows: 3 } },
+        { method: 'PATCH', url: '/api/profiles/7', body: { name: 'Clinic' } },
+      ])
+    })
   })
 
   it('stops the stepper at 1 and 7', async () => {
