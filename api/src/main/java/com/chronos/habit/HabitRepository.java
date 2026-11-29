@@ -39,6 +39,38 @@ public class HabitRepository {
                 .single();
     }
 
+    /** A habit that continues another's run: starts today with the old run carried over. */
+    public long insertSuccessor(Habit old, Frequency frequency, Integer intervalDays, LocalDate startDate, int carriedRun, int carriedYellows) {
+        return jdbc.sql("""
+                        INSERT INTO habit (user_id, profile_id, name, min_text, target_text, frequency, interval_days, start_date,
+                                           yellow_cap, carried_run, carried_yellows)
+                        VALUES (:userId, :profileId, :name, :minText, :targetText, :frequency, :intervalDays, :startDate,
+                                :yellowCap, :carriedRun, :carriedYellows)
+                        RETURNING id
+                        """)
+                .param("userId", old.userId()).param("profileId", old.profileId())
+                .param("name", old.name()).param("minText", old.minText()).param("targetText", old.targetText())
+                .param("frequency", frequency.name()).param("intervalDays", intervalDays).param("startDate", startDate)
+                .param("yellowCap", old.yellowCap()).param("carriedRun", carriedRun).param("carriedYellows", carriedYellows)
+                .query(Long.class)
+                .single();
+    }
+
+    public void updateCarry(long habitId, int carriedRun, int carriedYellows) {
+        jdbc.sql("UPDATE habit SET carried_run = :run, carried_yellows = :yellows WHERE id = :id")
+                .param("id", habitId).param("run", carriedRun).param("yellows", carriedYellows).update();
+    }
+
+    public void moveCheckIn(long fromHabitId, long toHabitId, LocalDate periodStart) {
+        jdbc.sql("UPDATE check_in SET habit_id = :to WHERE habit_id = :from AND period_start = :periodStart")
+                .param("from", fromHabitId).param("to", toHabitId).param("periodStart", periodStart).update();
+    }
+
+    /** Check-ins and pauses go with it (ON DELETE CASCADE). */
+    public void delete(long habitId) {
+        jdbc.sql("DELETE FROM habit WHERE id = :id").param("id", habitId).update();
+    }
+
     public Optional<Habit> findOwned(long userId, long habitId) {
         return jdbc.sql("SELECT * FROM habit WHERE id = :id AND user_id = :userId")
                 .param("id", habitId)

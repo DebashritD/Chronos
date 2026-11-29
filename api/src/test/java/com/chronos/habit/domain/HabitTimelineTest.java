@@ -110,6 +110,17 @@ class HabitTimelineTest {
     }
 
     @Test
+    void aCarriedRunContinuesUntilBrokenAndCountsTowardsBest() {
+        var unbroken = daily(nov(17), Map.of(nov(17), Color.YELLOW), List.of());
+        assertThat(unbroken.streak(2, 31, 1)).isEqualTo(new Streak(32, 32, 2));
+        // The carried yellow plus this one passes a limit of 1, so a new streak starts.
+        assertThat(unbroken.streak(1, 31, 1)).isEqualTo(new Streak(1, 31, 1));
+
+        var broken = daily(nov(15), Map.of(nov(15), Color.GREEN, nov(16), Color.RED, nov(17), Color.GREEN), List.of());
+        assertThat(broken.streak(null, 31, 0)).isEqualTo(new Streak(1, 32, 0));
+    }
+
+    @Test
     void redClearsTheYellowRun() {
         var timeline = daily(nov(14), Map.of(nov(14), Color.YELLOW, nov(15), Color.YELLOW, nov(16), Color.RED,
                 nov(17), Color.YELLOW, TODAY, Color.YELLOW), List.of());

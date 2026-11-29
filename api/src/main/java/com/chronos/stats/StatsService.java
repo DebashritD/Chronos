@@ -127,7 +127,7 @@ public class StatsService {
         return habits.stream()
                 .map(h -> {
                     Integer limit = h.yellowCap() ? maxYellows : null;
-                    var streak = byId.get(h.id()).streak(limit);
+                    var streak = byId.get(h.id()).streak(limit, h.carriedRun(), h.carriedYellows());
                     return new StreakResponse(h.id(), h.name(), streak.current(), streak.best(), streak.yellowRun(), limit);
                 })
                 .toList();

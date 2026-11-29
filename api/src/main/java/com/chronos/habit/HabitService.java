@@ -21,12 +21,15 @@ public class HabitService {
     private final PauseRepository pauses;
     private final UserService userService;
     private final ProfileService profiles;
+    private final HabitTimelines timelines;
 
-    public HabitService(HabitRepository habits, PauseRepository pauses, UserService userService, ProfileService profiles) {
+    public HabitService(HabitRepository habits, PauseRepository pauses, UserService userService, ProfileService profiles,
+                        HabitTimelines timelines) {
         this.habits = habits;
         this.pauses = pauses;
         this.userService = userService;
         this.profiles = profiles;
+        this.timelines = timelines;
     }
 
     public Habit requireOwned(long userId, long habitId) {
@@ -48,13 +51,7 @@ public class HabitService {
             throw validation("startDate: may not be in the future");
         }
         Integer interval = request.intervalDays();
-        if (request.frequency() == Frequency.EVERY_N_DAYS) {
-            if (interval == null || interval < 2 || interval > 365) {
-                throw validation("intervalDays: must be between 2 and 365");
-            }
-        } else if (interval != null) {
-            throw validation("intervalDays: only allowed for EVERY_N_DAYS");
-        }
+        checkInterval(request.frequency(), interval);
         long id = habits.insert(userId, profile, request.name().strip(), request.minText().strip(),
                 request.targetText().strip(), request.frequency(), interval, startDate,
                 request.yellowCap() == null || request.yellowCap());
@@ -109,6 +106,42 @@ public class HabitService {
         closeOpenPause(userId, habitId);
         habits.updateStatus(habitId, HabitStatus.ACTIVE);
         return requireOwned(userId, habitId);
+    }
+
+    /**
+     * Archives the habit (history kept) and starts a copy today on the new schedule, carrying its run.
+     * Today's mark moves to the copy first, so it isn't counted in the carried run and again on the copy.
+     */
+    @Transactional
+    public Habit reschedule(long userId, long habitId, RescheduleRequest request) {
+        Habit old = requireOwned(userId, habitId);
+        requireStatus(old, HabitStatus.ACTIVE);
+        checkInterval(request.frequency(), request.intervalDays());
+        LocalDate today = userService.today(userId);
+        long next = habits.insertSuccessor(old, request.frequency(), request.intervalDays(), today, 0, 0);
+        habits.moveCheckIn(habitId, next, today);
+        Integer limit = old.yellowCap() ? profiles.resolve(userId, old.profileId()).maxYellows() : null;
+        var streak = timelines.load(List.of(old), today).get(habitId).streak(limit, old.carriedRun(), old.carriedYellows());
+        habits.updateCarry(next, streak.current(), streak.current() == 0 ? 0 : streak.yellowRun());
+        archive(userId, habitId);
+        return requireOwned(userId, next);
+    }
+
+    /** Only an archived habit can be deleted, so it always takes two deliberate steps. */
+    @Transactional
+    public void delete(long userId, long habitId) {
+        requireStatus(requireOwned(userId, habitId), HabitStatus.ARCHIVED);
+        habits.delete(habitId);
+    }
+
+    private static void checkInterval(Frequency frequency, Integer interval) {
+        if (frequency == Frequency.EVERY_N_DAYS) {
+            if (interval == null || interval < 2 || interval > 365) {
+                throw validation("intervalDays: must be between 2 and 365");
+            }
+        } else if (interval != null) {
+            throw validation("intervalDays: only allowed for EVERY_N_DAYS");
+        }
     }
 
     /** Ends the open pause yesterday, or drops it if it only started today. */

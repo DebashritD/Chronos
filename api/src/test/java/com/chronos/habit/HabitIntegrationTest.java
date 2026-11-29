@@ -12,6 +12,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -196,6 +197,63 @@ class HabitIntegrationTest extends IntegrationTest {
     @Test
     void requiresAuthentication() throws Exception {
         mvc.perform(get("/api/habits")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deletesOnlyAnArchivedHabitWithItsHistory() throws Exception {
+        long id = insertHabit(bob, "Read", "DAILY", null, LocalDate.parse("2026-11-10"));
+        insertCheckIn(id, LocalDate.parse("2026-11-17"), "GREEN");
+        mvc.perform(delete("/api/habits/{id}", id).with(as(bob)).with(xsrf())).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVALID_STATE"));
+        mvc.perform(lifecycle(id, "archive")).andExpect(status().isOk());
+
+        AppUserPrincipal eve = createUser("eve");
+        mvc.perform(delete("/api/habits/{id}", id).with(as(eve)).with(xsrf())).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/habits/{id}", id).with(as(bob)).with(xsrf())).andExpect(status().isNoContent());
+
+        assertThat(jdbc.sql("SELECT count(*) FROM habit WHERE id = :id").param("id", id).query(Long.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT count(*) FROM check_in WHERE habit_id = :id").param("id", id).query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void rescheduleArchivesTheOldHabitAndCarriesItsRunToTheNewOne() throws Exception {
+        long id = insertHabit(bob, "Read", "DAILY", null, LocalDate.parse("2026-11-15"));
+        for (String day : new String[]{"2026-11-15", "2026-11-16", "2026-11-17"}) insertCheckIn(id, LocalDate.parse(day), "GREEN");
+        insertCheckIn(id, LocalDate.parse("2026-11-18"), "YELLOW");
+
+        String body = mvc.perform(reschedule(id, "{\"frequency\": \"EVERY_N_DAYS\", \"intervalDays\": 3}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Read"))
+                .andExpect(jsonPath("$.minText").value("min"))
+                .andExpect(jsonPath("$.frequency").value("EVERY_N_DAYS"))
+                .andExpect(jsonPath("$.intervalDays").value(3))
+                .andExpect(jsonPath("$.startDate").value("2026-11-18"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andReturn().getResponse().getContentAsString();
+        long next = Long.parseLong(body.replaceAll(".*\"id\":(\\d+).*", "$1"));
+
+        mvc.perform(get("/api/habits").with(as(bob)).param("status", "ARCHIVED")).andExpect(jsonPath("$[0].id").value(id));
+        // Today's mark moved over, so the run is the old 3 plus today: 4, not 5.
+        mvc.perform(get("/api/stats/streaks").with(as(bob)))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].habitId").value(next))
+                .andExpect(jsonPath("$[0].current").value(4))
+                .andExpect(jsonPath("$[0].best").value(4))
+                .andExpect(jsonPath("$[0].yellowRun").value(1));
+    }
+
+    @Test
+    void rescheduleNeedsAnActiveHabitAndAValidInterval() throws Exception {
+        long id = insertHabit(bob, "Read", "DAILY", null, LocalDate.parse("2026-11-15"));
+        mvc.perform(reschedule(id, "{\"frequency\": \"EVERY_N_DAYS\"}")).andExpect(status().isBadRequest());
+        mvc.perform(reschedule(id, "{\"frequency\": \"WEEKLY\", \"intervalDays\": 3}")).andExpect(status().isBadRequest());
+        mvc.perform(lifecycle(id, "pause")).andExpect(status().isOk());
+        mvc.perform(reschedule(id, "{\"frequency\": \"WEEKLY\"}")).andExpect(status().isConflict());
+        assertThat(jdbc.sql("SELECT count(*) FROM habit").query(Long.class).single()).isEqualTo(1);
+    }
+
+    private MockHttpServletRequestBuilder reschedule(long id, String json) {
+        return post("/api/habits/{id}/reschedule", id).with(as(bob)).with(xsrf()).contentType(MediaType.APPLICATION_JSON).content(json);
     }
 
     private MockHttpServletRequestBuilder create(String json) {

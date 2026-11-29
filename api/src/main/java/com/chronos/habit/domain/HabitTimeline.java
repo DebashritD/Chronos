@@ -64,9 +64,14 @@ public final class HabitTimeline {
 
     /** {@code maxYellows} caps consecutive yellows: one more starts a new streak at 1. Null means no cap. */
     public Streak streak(Integer maxYellows) {
-        int current = 0;
-        int best = 0;
-        int yellowRun = 0;
+        return streak(maxYellows, 0, 0);
+    }
+
+    /** Starts from a run carried over from the habit this one replaced (see reschedule); a break ends it as usual. */
+    public Streak streak(Integer maxYellows, int carriedRun, int carriedYellows) {
+        int current = carriedRun;
+        int best = carriedRun;
+        int yellowRun = carriedYellows;
         for (LocalDate start : schedule.periodStartsBetween(schedule.firstPeriodStart(), today)) {
             switch (stateOf(start)) {
                 case GREEN -> {
