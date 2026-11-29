@@ -23,8 +23,8 @@ export function patchTasks(list: Task[], vars: TaskVars): Task[] {
 
 function send(vars: TaskVars): Promise<unknown> {
   if (vars.op === 'delete') return authedSend(() => api.del(`/api/tasks/${vars.id}`))
-  const { id, text, scheduledOn, doneOn, createdAt, profileId } = vars.task
-  return authedSend(() => api.put(withProfile(`/api/tasks/${id}`, profileId), { text, scheduledOn, doneOn, createdAt }))
+  const { id, text, scheduledOn, doneOn, createdAt, profileId, position = null } = vars.task
+  return authedSend(() => api.put(withProfile(`/api/tasks/${id}`, profileId), { text, scheduledOn, doneOn, createdAt, position }))
 }
 
 /** Refetch once the last queued change settles (the settling one still counts here). */
