@@ -4,8 +4,8 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-public record TaskResponse(UUID id, String text, LocalDate scheduledOn, LocalDate doneOn, OffsetDateTime createdAt) {
+public record TaskResponse(UUID id, String text, LocalDate scheduledOn, LocalDate doneOn, OffsetDateTime createdAt, long profileId) {
     static TaskResponse from(Task t) {
-        return new TaskResponse(t.id(), t.text(), t.scheduledOn(), t.doneOn(), t.createdAt());
+        return new TaskResponse(t.id(), t.text(), t.scheduledOn(), t.doneOn(), t.createdAt(), t.profileId());
     }
 }

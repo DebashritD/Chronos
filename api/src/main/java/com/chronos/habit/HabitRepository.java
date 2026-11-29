@@ -19,14 +19,15 @@ public class HabitRepository {
         this.jdbc = jdbc;
     }
 
-    public long insert(long userId, String name, String minText, String targetText, Frequency frequency,
+    public long insert(long userId, long profileId, String name, String minText, String targetText, Frequency frequency,
                        Integer intervalDays, LocalDate startDate, boolean yellowCap) {
         return jdbc.sql("""
-                        INSERT INTO habit (user_id, name, min_text, target_text, frequency, interval_days, start_date, yellow_cap)
-                        VALUES (:userId, :name, :minText, :targetText, :frequency, :intervalDays, :startDate, :yellowCap)
+                        INSERT INTO habit (user_id, profile_id, name, min_text, target_text, frequency, interval_days, start_date, yellow_cap)
+                        VALUES (:userId, :profileId, :name, :minText, :targetText, :frequency, :intervalDays, :startDate, :yellowCap)
                         RETURNING id
                         """)
                 .param("userId", userId)
+                .param("profileId", profileId)
                 .param("name", name)
                 .param("minText", minText)
                 .param("targetText", targetText)
@@ -46,9 +47,9 @@ public class HabitRepository {
                 .optional();
     }
 
-    public List<Habit> findByUser(long userId, Collection<HabitStatus> statuses) {
-        return jdbc.sql("SELECT * FROM habit WHERE user_id = :userId AND status IN (:statuses) ORDER BY id")
-                .param("userId", userId)
+    public List<Habit> findByProfile(long profileId, Collection<HabitStatus> statuses) {
+        return jdbc.sql("SELECT * FROM habit WHERE profile_id = :profileId AND status IN (:statuses) ORDER BY id")
+                .param("profileId", profileId)
                 .param("statuses", statuses.stream().map(Enum::name).toList())
                 .query(Habit.class)
                 .list();

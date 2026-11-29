@@ -3,6 +3,7 @@ package com.chronos.core.auth;
 import com.chronos.core.user.AppUserPrincipal;
 import com.chronos.core.user.UserRepository;
 import com.chronos.core.user.UserService;
+import com.chronos.profile.ProfileService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -34,16 +35,18 @@ public class AuthController {
     private final AccountService accounts;
     private final UserService userService;
     private final UserRepository users;
+    private final ProfileService profiles;
 
     public AuthController(AuthenticationManager authenticationManager, SessionLogin sessionLogin,
                           LoginThrottle loginThrottle, AccountService accounts, UserService userService,
-                          UserRepository users) {
+                          UserRepository users, ProfileService profiles) {
         this.authenticationManager = authenticationManager;
         this.sessionLogin = sessionLogin;
         this.loginThrottle = loginThrottle;
         this.accounts = accounts;
         this.userService = userService;
         this.users = users;
+        this.profiles = profiles;
     }
 
     /** Touching the token makes Spring Security write the XSRF-TOKEN cookie for the SPA. */
@@ -58,7 +61,7 @@ public class AuthController {
                              HttpServletResponse response) {
         AppUserPrincipal principal = accounts.signup(body);
         sessionLogin.establish(principal, request, response);
-        return MeResponse.from(userService.get(principal.id()));
+        return me(principal.id());
     }
 
     @PostMapping("/login")
@@ -78,23 +81,27 @@ public class AuthController {
         loginThrottle.reset(userKey);
         AppUserPrincipal principal = (AppUserPrincipal) authentication.getPrincipal();
         sessionLogin.establish(principal, request, response);
-        return MeResponse.from(userService.get(principal.id()));
+        return me(principal.id());
     }
 
     @GetMapping("/me")
     public MeResponse me(@AuthenticationPrincipal AppUserPrincipal principal) {
-        return MeResponse.from(userService.get(principal.id()));
+        return me(principal.id());
     }
 
     @PutMapping("/me")
     public MeResponse updateMe(@AuthenticationPrincipal AppUserPrincipal principal,
                                @Valid @RequestBody UpdateMeRequest body) {
-        return MeResponse.from(accounts.updateMe(principal.id(), body));
+        return me(accounts.updateMe(principal.id(), body).id());
     }
 
     @PostMapping("/me/onboarded")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markOnboarded(@AuthenticationPrincipal AppUserPrincipal principal) {
         users.markOnboarded(principal.id());
+    }
+
+    private MeResponse me(long userId) {
+        return MeResponse.from(userService.get(userId), profiles.list(userId));
     }
 }

@@ -24,18 +24,20 @@ public class StatsController {
     @GetMapping("/week")
     public WeekResponse week(@AuthenticationPrincipal AppUserPrincipal principal,
                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-                             LocalDate start) {
-        return stats.week(principal.id(), start);
+                             LocalDate start, @RequestParam(required = false) Long profile) {
+        return stats.week(principal.id(), profile, start);
     }
 
     @GetMapping("/month")
     public MonthResponse month(@AuthenticationPrincipal AppUserPrincipal principal,
-                               @RequestParam(required = false) String month) {
-        return stats.month(principal.id(), month);
+                               @RequestParam(required = false) String month,
+                               @RequestParam(required = false) Long profile) {
+        return stats.month(principal.id(), profile, month);
     }
 
     @GetMapping("/streaks")
-    public List<StreakResponse> streaks(@AuthenticationPrincipal AppUserPrincipal principal) {
-        return stats.streaks(principal.id());
+    public List<StreakResponse> streaks(@AuthenticationPrincipal AppUserPrincipal principal,
+                                        @RequestParam(required = false) Long profile) {
+        return stats.streaks(principal.id(), profile);
     }
 }

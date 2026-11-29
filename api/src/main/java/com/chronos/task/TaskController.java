@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,14 +28,16 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<TaskResponse> list(@AuthenticationPrincipal AppUserPrincipal principal) {
-        return tasks.list(principal.id()).stream().map(TaskResponse::from).toList();
+    public List<TaskResponse> list(@AuthenticationPrincipal AppUserPrincipal principal,
+                                   @RequestParam(required = false) Long profile) {
+        return tasks.list(principal.id(), profile).stream().map(TaskResponse::from).toList();
     }
 
     @PutMapping("/{id}")
     public TaskResponse save(@AuthenticationPrincipal AppUserPrincipal principal, @PathVariable UUID id,
+                             @RequestParam(required = false) Long profile,
                              @Valid @RequestBody TaskRequest body) {
-        return TaskResponse.from(tasks.save(principal.id(), id, body));
+        return TaskResponse.from(tasks.save(principal.id(), profile, id, body));
     }
 
     @DeleteMapping("/{id}")

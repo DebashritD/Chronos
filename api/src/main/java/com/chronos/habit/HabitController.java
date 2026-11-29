@@ -29,15 +29,17 @@ public class HabitController {
 
     @GetMapping
     public List<HabitResponse> list(@AuthenticationPrincipal AppUserPrincipal principal,
+                                    @RequestParam(required = false) Long profile,
                                     @RequestParam(required = false) HabitStatus status) {
-        return habits.list(principal.id(), status).stream().map(HabitResponse::from).toList();
+        return habits.list(principal.id(), profile, status).stream().map(HabitResponse::from).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public HabitResponse create(@AuthenticationPrincipal AppUserPrincipal principal,
+                                @RequestParam(required = false) Long profile,
                                 @Valid @RequestBody CreateHabitRequest body) {
-        return HabitResponse.from(habits.create(principal.id(), body));
+        return HabitResponse.from(habits.create(principal.id(), profile, body));
     }
 
     @PutMapping("/{id}")

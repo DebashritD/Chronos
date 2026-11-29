@@ -14,11 +14,17 @@ public class UserRepository {
         this.jdbc = jdbc;
     }
 
+    /** Every account starts with its Personal profile. */
     public long insert(String username, String passwordHash, String timezone) {
         return jdbc.sql("""
-                        INSERT INTO app_user (username, password_hash, timezone)
-                        VALUES (:username, :passwordHash, :timezone)
-                        RETURNING id
+                        WITH u AS (
+                            INSERT INTO app_user (username, password_hash, timezone)
+                            VALUES (:username, :passwordHash, :timezone)
+                            RETURNING id
+                        ), p AS (
+                            INSERT INTO profile (user_id, position, name) SELECT id, 1, 'Personal' FROM u
+                        )
+                        SELECT id FROM u
                         """)
                 .param("username", username)
                 .param("passwordHash", passwordHash)
@@ -43,8 +49,9 @@ public class UserRepository {
                 .param("id", id).param("timezone", timezone).update();
     }
 
+    /** The streak rule of the Personal profile (older clients still send it on Me). */
     public void updateMaxYellows(long id, int maxYellows) {
-        jdbc.sql("UPDATE app_user SET max_yellows = :maxYellows WHERE id = :id")
+        jdbc.sql("UPDATE profile SET max_yellows = :maxYellows WHERE user_id = :id AND position = 1")
                 .param("id", id).param("maxYellows", maxYellows).update();
     }
 

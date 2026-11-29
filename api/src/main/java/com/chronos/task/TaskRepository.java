@@ -22,31 +22,31 @@ public class TaskRepository {
 
     /**
      * Empty when the id belongs to another user: the conflict update is skipped and nothing is returned.
-     * {@code createdAt} is only written on insert.
+     * {@code createdAt} and {@code profileId} are only written on insert, so an existing task never moves profile.
      */
-    public Optional<Task> upsert(UUID id, long userId, String text, LocalDate scheduledOn, LocalDate doneOn, Instant createdAt) {
+    public Optional<Task> upsert(UUID id, long userId, long profileId, String text, LocalDate scheduledOn, LocalDate doneOn, Instant createdAt) {
         return jdbc.sql("""
-                        INSERT INTO task (id, user_id, text, scheduled_on, done_on, created_at)
-                        VALUES (:id, :userId, :text, :scheduledOn, :doneOn, :createdAt)
+                        INSERT INTO task (id, user_id, profile_id, text, scheduled_on, done_on, created_at)
+                        VALUES (:id, :userId, :profileId, :text, :scheduledOn, :doneOn, :createdAt)
                         ON CONFLICT (id) DO UPDATE
                           SET text = EXCLUDED.text, scheduled_on = EXCLUDED.scheduled_on, done_on = EXCLUDED.done_on
                           WHERE task.user_id = EXCLUDED.user_id
                         RETURNING *
                         """)
-                .param("id", id).param("userId", userId).param("text", text)
+                .param("id", id).param("userId", userId).param("profileId", profileId).param("text", text)
                 .param("scheduledOn", scheduledOn).param("doneOn", doneOn)
                 .param("createdAt", OffsetDateTime.ofInstant(createdAt, ZoneOffset.UTC))
                 .query(Task.class)
                 .optional();
     }
 
-    public List<Task> listFrom(long userId, LocalDate today) {
+    public List<Task> listFrom(long profileId, LocalDate today) {
         return jdbc.sql("""
                         SELECT * FROM task
-                        WHERE user_id = :userId AND (done_on IS NULL OR done_on >= :today)
+                        WHERE profile_id = :profileId AND (done_on IS NULL OR done_on >= :today)
                         ORDER BY created_at, id
                         """)
-                .param("userId", userId).param("today", today)
+                .param("profileId", profileId).param("today", today)
                 .query(Task.class)
                 .list();
     }

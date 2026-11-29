@@ -1,10 +1,18 @@
 package com.chronos.core.auth;
 
 import com.chronos.core.user.User;
+import com.chronos.profile.Profile;
+import com.chronos.profile.ProfileResponse;
 
-public record MeResponse(String username, String timezone, int maxYellows, boolean onboarded) {
+import java.util.List;
 
-    public static MeResponse from(User user) {
-        return new MeResponse(user.username(), user.timezone(), user.maxYellows(), user.onboardedAt() != null);
+/** {@code maxYellows} mirrors the Personal profile for clients that predate profiles. */
+public record MeResponse(String username, String timezone, int maxYellows, boolean onboarded, List<ProfileResponse> profiles) {
+
+    public static MeResponse from(User user, List<Profile> profiles) {
+        int personalMax = profiles.stream().filter(p -> p.position() == Profile.PERSONAL).findFirst()
+                .map(Profile::maxYellows).orElse(2);
+        return new MeResponse(user.username(), user.timezone(), personalMax, user.onboardedAt() != null,
+                profiles.stream().map(ProfileResponse::from).toList());
     }
 }

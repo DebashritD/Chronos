@@ -5,6 +5,7 @@ import com.chronos.core.error.ErrorCode;
 import com.chronos.core.user.UserService;
 import com.chronos.habit.domain.Frequency;
 import com.chronos.habit.domain.HabitStatus;
+import com.chronos.profile.ProfileService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,24 +20,28 @@ public class HabitService {
     private final HabitRepository habits;
     private final PauseRepository pauses;
     private final UserService userService;
+    private final ProfileService profiles;
 
-    public HabitService(HabitRepository habits, PauseRepository pauses, UserService userService) {
+    public HabitService(HabitRepository habits, PauseRepository pauses, UserService userService, ProfileService profiles) {
         this.habits = habits;
         this.pauses = pauses;
         this.userService = userService;
+        this.profiles = profiles;
     }
 
     public Habit requireOwned(long userId, long habitId) {
         return habits.findOwned(userId, habitId).orElseThrow(() -> ApiException.notFound("Habit"));
     }
 
-    public List<Habit> list(long userId, HabitStatus status) {
+    /** {@code profileId} null means Personal. */
+    public List<Habit> list(long userId, Long profileId, HabitStatus status) {
         Set<HabitStatus> statuses = status == null ? EnumSet.of(HabitStatus.ACTIVE, HabitStatus.PAUSED) : Set.of(status);
-        return habits.findByUser(userId, statuses);
+        return habits.findByProfile(profiles.resolve(userId, profileId).id(), statuses);
     }
 
     @Transactional
-    public Habit create(long userId, CreateHabitRequest request) {
+    public Habit create(long userId, Long profileId, CreateHabitRequest request) {
+        long profile = profiles.resolve(userId, profileId).id();
         LocalDate today = userService.today(userId);
         LocalDate startDate = request.startDate() == null ? today : request.startDate();
         if (startDate.isAfter(today)) {
@@ -50,7 +55,7 @@ public class HabitService {
         } else if (interval != null) {
             throw validation("intervalDays: only allowed for EVERY_N_DAYS");
         }
-        long id = habits.insert(userId, request.name().strip(), request.minText().strip(),
+        long id = habits.insert(userId, profile, request.name().strip(), request.minText().strip(),
                 request.targetText().strip(), request.frequency(), interval, startDate,
                 request.yellowCap() == null || request.yellowCap());
         return requireOwned(userId, id);

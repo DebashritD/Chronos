@@ -11,6 +11,8 @@ import com.chronos.habit.domain.CellState;
 import com.chronos.habit.domain.Distribution;
 import com.chronos.habit.domain.Frequency;
 import com.chronos.habit.domain.HabitTimeline;
+import com.chronos.profile.Profile;
+import com.chronos.profile.ProfileService;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
@@ -32,16 +34,18 @@ public class StatsService {
     private final HabitTimelines timelines;
     private final CheckInRepository checkIns;
     private final UserService userService;
+    private final ProfileService profiles;
 
     public StatsService(HabitService habitService, HabitTimelines timelines, CheckInRepository checkIns,
-                        UserService userService) {
+                        UserService userService, ProfileService profiles) {
+        this.profiles = profiles;
         this.habitService = habitService;
         this.timelines = timelines;
         this.checkIns = checkIns;
         this.userService = userService;
     }
 
-    public WeekResponse week(long userId, LocalDate requestedStart) {
+    public WeekResponse week(long userId, Long profileId, LocalDate requestedStart) {
         LocalDate today = userService.today(userId);
         LocalDate start = requestedStart == null
                 ? today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -51,7 +55,7 @@ public class StatsService {
         }
         LocalDate end = start.plusDays(6);
         ZoneId zone = ZoneId.of(userService.get(userId).timezone());
-        List<Habit> habits = habitService.list(userId, null);
+        List<Habit> habits = habitService.list(userId, profileId, null);
         Map<Long, HabitTimeline> byId = timelines.load(habits, today);
         Map<Long, LocalDate> currentStarts = new HashMap<>();
         byId.forEach((id, timeline) -> timeline.schedule().periodContaining(today)
@@ -87,13 +91,13 @@ public class StatsService {
         return new WeekResponse(start, today, rows, distribution);
     }
 
-    public MonthResponse month(long userId, String requestedMonth) {
+    public MonthResponse month(long userId, Long profileId, String requestedMonth) {
         LocalDate today = userService.today(userId);
         YearMonth month = parseMonth(requestedMonth, today);
         LocalDate first = month.atDay(1);
         LocalDate last = month.atEndOfMonth();
         List<LocalDate> days = first.datesUntil(last.plusDays(1)).toList();
-        List<Habit> habits = habitService.list(userId, null);
+        List<Habit> habits = habitService.list(userId, profileId, null);
         Map<Long, HabitTimeline> byId = timelines.load(habits, today);
 
         List<MonthResponse.Day> overview = days.stream()
@@ -113,10 +117,12 @@ public class StatsService {
         return new MonthResponse(month, overview, rows, distribution);
     }
 
-    public List<StreakResponse> streaks(long userId) {
+    /** Each streak is limited by its profile's rule (when the habit uses the limit). */
+    public List<StreakResponse> streaks(long userId, Long profileId) {
         LocalDate today = userService.today(userId);
-        int maxYellows = userService.get(userId).maxYellows();
-        List<Habit> habits = habitService.list(userId, null);
+        Profile profile = profiles.resolve(userId, profileId);
+        int maxYellows = profile.maxYellows();
+        List<Habit> habits = habitService.list(userId, profile.id(), null);
         Map<Long, HabitTimeline> byId = timelines.load(habits, today);
         return habits.stream()
                 .map(h -> {

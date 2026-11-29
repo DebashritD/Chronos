@@ -93,8 +93,9 @@ public abstract class IntegrationTest {
     protected long insertHabit(AppUserPrincipal owner, String name, String frequency, Integer intervalDays,
                                LocalDate startDate) {
         return jdbc.sql("""
-                        INSERT INTO habit (user_id, name, min_text, target_text, frequency, interval_days, start_date)
-                        VALUES (:userId, :name, 'min', 'target', :frequency, :intervalDays, :startDate)
+                        INSERT INTO habit (user_id, profile_id, name, min_text, target_text, frequency, interval_days, start_date)
+                        VALUES (:userId, (SELECT id FROM profile WHERE user_id = :userId AND position = 1),
+                                :name, 'min', 'target', :frequency, :intervalDays, :startDate)
                         RETURNING id
                         """)
                 .param("userId", owner.id())
