@@ -70,6 +70,23 @@ describe('TasksPage', () => {
     await waitFor(() => expect(writes(f).map((r) => (r.body as Task).scheduledOn)).toEqual(['2026-11-18', null]))
   })
 
+  it('adds with the on-screen Add button, which waits for text and keeps the input focused', async () => {
+    const f = api([])
+    const { user } = renderWithProviders(<TasksPage />, { route: '/tasks' })
+    const input = await screen.findByRole('textbox', { name: 'Add a task' })
+    await user.click(input)
+    const add = screen.getByRole('button', { name: 'Add' })
+    expect(add).toBeDisabled()
+    await user.type(input, '  ')
+    expect(add).toBeDisabled()
+    await user.type(input, 'Book dentist')
+    await user.click(add)
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('')
+    expect(await screen.findByRole('listitem', { name: 'Book dentist' })).toBeInTheDocument()
+    await waitFor(() => expect(writes(f)).toHaveLength(1))
+  })
+
   it('a chip tap keeps the input focused, so the chip survives Safari’s null-relatedTarget blur', async () => {
     const f = api([])
     const { user } = renderWithProviders(<TasksPage />, { route: '/tasks' })

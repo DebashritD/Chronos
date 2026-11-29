@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { inkButton } from '../../lib/ui'
 
 export function AddTask({ onAdd }: { onAdd(text: string, later: boolean): void }) {
   const [text, setText] = useState('')
@@ -26,10 +27,11 @@ export function AddTask({ onAdd }: { onAdd(text: string, later: boolean): void }
           className="min-w-0 flex-1 border-0 bg-transparent py-3 text-[16px] text-ink placeholder:text-muted focus:outline-none!" />
       </div>
       {(focused || text !== '') && (
-        // preventDefault on mousedown keeps focus in the input: Safari doesn't focus a tapped button, so the blur would unmount the chips.
+        // preventDefault on mousedown keeps focus in the input: Safari doesn't focus a tapped button, so the blur would unmount the row.
         <div className="flex gap-2 pb-3 pl-8" onMouseDown={(e) => e.preventDefault()}>
           <button type="button" aria-pressed={!later} onClick={() => { setLater(false); input.current?.focus() }} className={chip(!later)}>Today</button>
           <button type="button" aria-pressed={later} onClick={() => { setLater(true); input.current?.focus() }} className={chip(later)}>Later</button>
+          <button type="submit" disabled={text.trim() === ''} className={`${inkButton} ml-auto`}>Add</button>
         </div>
       )}
     </form>
