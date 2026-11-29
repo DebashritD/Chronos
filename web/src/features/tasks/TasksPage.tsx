@@ -8,9 +8,10 @@ import { AddTask } from './AddTask'
 import { useTasks } from './api'
 import { useProfileId } from '../profile/useProfile'
 import { useTaskChange } from './queue'
-import { splitTasks, useTaskToday } from './taskDates'
+import { laterPosition, positionAt, splitTasks, todayPosition, useTaskToday } from './taskDates'
 import { TaskRow } from './TaskRow'
 import { UndoBar } from './UndoBar'
+import { shiftFor, useDragReorder, type DragState } from './useDragReorder'
 
 const LATER_SHOWN = 5
 
@@ -25,6 +26,26 @@ export function TasksPage() {
   const { open, done, later } = splitTasks(tasks.data ?? [], today)
   const put = (task: Task) => change({ op: 'put', task })
   const remove = (task: Task) => { change({ op: 'delete', id: task.id }); setDeleted(task) }
+  const all = tasks.data ?? []
+  const toLater = (task: Task) => put({ ...task, scheduledOn: null, position: laterPosition(all, today) })
+  const toToday = (task: Task) => put({ ...task, scheduledOn: today, position: todayPosition(all, today) })
+  const moveTo = (list: Task[]) => (id: string, to: number) => {
+    const task = list.find((t) => t.id === id)
+    if (task) put({ ...task, position: positionAt(list, id, to) })
+  }
+  const [menuId, setMenuId] = useState<string | null>(null)
+  const { drag: todayDrag, ref: todayRef } = useDragReorder(moveTo(open), setMenuId)
+  const { drag: laterDrag, ref: laterRef } = useDragReorder(moveTo(later), setMenuId)
+  const rowProps = (task: Task, list: Task[], drag: DragState | null) => {
+    const index = list.indexOf(task)
+    return {
+      first: index === 0,
+      menuOpen: menuId === task.id,
+      onMenu: (o: boolean) => setMenuId(o ? task.id : null),
+      onTop: (t: Task) => moveTo(list)(t.id, 0),
+      drag: drag && index >= 0 ? { lifted: drag.id === task.id, dy: drag.id === task.id ? drag.dy : shiftFor(index, drag) } : null,
+    }
+  }
 
   function add(text: string, toLater: boolean): void {
     put({ id: crypto.randomUUID(), text, scheduledOn: toLater ? null : today, doneOn: null, createdAt: new Date().toISOString(), profileId })
@@ -48,10 +69,10 @@ export function TasksPage() {
       {tasks.data && open.length + done.length + later.length === 0 && (
         <p className="mt-4 text-[15px] text-muted">Nothing to do. Add a task below.</p>
       )}
-      <ul className="mt-3">
+      <ul ref={todayRef} className="mt-3">
         {[...open, ...done].map((task) => (
-          <TaskRow key={task.id} task={task} today={today} onChange={put} onDelete={remove}
-            onLater={(t) => put({ ...t, scheduledOn: null })} />
+          <TaskRow key={task.id} task={task} today={today} onChange={put} onDelete={remove} onLater={toLater}
+            {...(task.doneOn === null ? rowProps(task, open, todayDrag) : {})} />
         ))}
       </ul>
       <AddTask onAdd={add} />
@@ -61,11 +82,12 @@ export function TasksPage() {
             <h2 className={`${eyebrow} text-muted`}>Later</h2>
             <span className="font-mono text-[12px] text-muted">{later.length}</span>
           </div>
-          <ul className="mt-1">
+          <ul ref={laterRef} className="mt-1">
             {shownLater.map((task) => (
-              <TaskRow key={task.id} task={task} today={today} inLater onChange={put} onDelete={remove}
+              <TaskRow key={task.id} task={task} today={today} inLater onChange={put} onDelete={remove} onToday={toToday}
+                {...rowProps(task, later, laterDrag)}
                 aside={
-                  <button type="button" aria-label={`Do ${task.text} today`} onClick={() => put({ ...task, scheduledOn: today })}
+                  <button type="button" aria-label={`Do ${task.text} today`} onClick={() => toToday(task)}
                     className={`${textButton} -mt-2 flex-none`}>Do today</button>
                 } />
             ))}

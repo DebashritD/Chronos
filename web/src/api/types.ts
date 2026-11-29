@@ -43,8 +43,6 @@ export interface Habit extends HabitTexts {
   status: HabitStatus
   yellowCap: boolean
   profileId?: number
-  /** Rank within its list (Today or Later); null falls back to createdAt. */
-  position?: number | null
 }
 
 export type HabitUpdate = HabitTexts & { yellowCap: boolean }
@@ -127,4 +125,6 @@ export interface Task {
   createdAt: string
   /** The profile it belongs to; only used when the task is first saved. */
   profileId?: number
+  /** Rank within its list (Today or Later); null falls back to createdAt. */
+  position?: number | null
 }

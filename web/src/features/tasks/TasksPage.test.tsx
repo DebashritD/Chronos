@@ -181,4 +181,77 @@ describe('TasksPage', () => {
     swipe(await screen.findByRole('listitem', { name: 'Call the plumber' }), -150)
     await waitFor(() => expect((writes(f)[0].body as Task).scheduledOn).toBeNull())
   })
+
+  describe('order', () => {
+    const a: Task = { ...plumber, id: 'a', text: 'First', position: 10 }
+    const b: Task = { ...plumber, id: 'b', text: 'Second', position: 20 }
+    const c: Task = { ...plumber, id: 'c', text: 'Third', position: 30 }
+    const x: Task = { ...photos, id: 'x', text: 'Later one', position: -5 }
+    const names = (region?: HTMLElement) =>
+      within(region ?? document.body).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))
+
+    it('the row menu moves a task to the top, to Later, and back to Today at the bottom', async () => {
+      const f = api([a, b, c, x])
+      const { user } = renderWithProviders(<TasksPage />, { route: '/tasks' })
+      fireEvent.contextMenu(await screen.findByRole('listitem', { name: 'Third' }))
+      const menu = screen.getByRole('dialog', { name: 'Third' })
+      await user.click(within(menu).getByRole('button', { name: 'Move to top' }))
+      await waitFor(() => expect(names().slice(0, 3)).toEqual(['Third', 'First', 'Second']))
+      expect((writes(f)[0].body as Task).position).toBe(-990)
+
+      fireEvent.contextMenu(screen.getByRole('listitem', { name: 'Third' }))
+      expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Move to top' })).not.toBeInTheDocument()
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Move to Later' }))
+      await waitFor(() => expect(names(screen.getByRole('region', { name: 'Later' }))).toEqual(['Third', 'Later one']))
+      expect((writes(f)[1].body as Task).position).toBe(-1005)
+
+      fireEvent.contextMenu(screen.getByRole('listitem', { name: 'Later one' }))
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Do today' }))
+      await waitFor(() => expect(names().slice(0, 3)).toEqual(['First', 'Second', 'Later one']))
+      expect((writes(f)[2].body as Task)).toMatchObject({ scheduledOn: '2026-11-18', position: 1020 })
+    })
+
+    it('the row menu edits and deletes', async () => {
+      api([a, b])
+      const { user } = renderWithProviders(<TasksPage />, { route: '/tasks' })
+      fireEvent.contextMenu(await screen.findByRole('listitem', { name: 'First' }))
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Edit' }))
+      expect(screen.getByRole('textbox', { name: 'Edit task' })).toHaveFocus()
+      await user.keyboard('{Escape}')
+      fireEvent.contextMenu(screen.getByRole('listitem', { name: 'Second' }))
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
+      await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Second' })).not.toBeInTheDocument())
+      expect(screen.getByText('Task deleted')).toBeInTheDocument()
+    })
+
+    it('holding a row and letting go opens the menu; a done row has none', async () => {
+      api([a, x, { ...milk, text: 'Done one' }])
+      const { user } = renderWithProviders(<TasksPage />, { route: '/tasks' })
+      for (const name of ['First', 'Later one']) {
+        const row = await screen.findByRole('listitem', { name })
+        fireEvent.touchStart(row, { touches: [{ clientX: 100, clientY: 100 }] })
+        await waitFor(() => expect(row).toHaveAttribute('data-lifted'))
+        fireEvent.touchEnd(row, { changedTouches: [{ clientX: 100, clientY: 100 }] })
+        expect(await screen.findByRole('dialog', { name })).toBeInTheDocument()
+        await user.keyboard('{Escape}')
+      }
+      expect(screen.getByRole('listitem', { name: 'Done one' })).not.toHaveAttribute('data-drag')
+    })
+
+    it('holding and dragging a row down drops it in its new place', async () => {
+      const f = api([a, b, c])
+      renderWithProviders(<TasksPage />, { route: '/tasks' })
+      const rows = await screen.findAllByRole('listitem')
+      rows.forEach((r, i) => vi.spyOn(r, 'getBoundingClientRect').mockReturnValue({ top: i * 56, height: 56, width: 400 } as DOMRect))
+      fireEvent.touchStart(rows[0], { touches: [{ clientX: 100, clientY: 28 }] })
+      await waitFor(() => expect(rows[0]).toHaveAttribute('data-lifted'))
+      fireEvent.touchMove(rows[0], { touches: [{ clientX: 100, clientY: 100 }] })
+      fireEvent.touchMove(rows[0], { touches: [{ clientX: 100, clientY: 150 }] })
+      expect(rows[1].style.transform).toBe('translateY(-56px)')
+      fireEvent.touchEnd(rows[0], { changedTouches: [{ clientX: 100, clientY: 150 }] })
+      await waitFor(() => expect(names()).toEqual(['Second', 'Third', 'First']))
+      expect((writes(f)[0].body as Task).position).toBe(1030)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
 })
