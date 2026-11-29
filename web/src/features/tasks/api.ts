@@ -11,3 +11,11 @@ export function useTasks() {
   const profile = useProfileId()
   return useQuery({ queryKey: tasksKey(profile), queryFn: () => api.get<Task[]>('/api/tasks', { profile }) })
 }
+
+/** Under the profile's tasks key, so the sync refetch and a queued delete reach it too. */
+export const doneKey = (profileId: number | undefined) => [...tasksKey(profileId), 'done'] as const
+
+export function useDoneTasks() {
+  const profile = useProfileId()
+  return useQuery({ queryKey: doneKey(profile), queryFn: () => api.get<Task[]>('/api/tasks/done', { profile }) })
+}

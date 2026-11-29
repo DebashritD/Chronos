@@ -66,6 +66,31 @@ class TaskIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void historyListsTheLast30DaysBeforeTodayNewestFirst() throws Exception {
+        saveDone(bob, "Today", "2026-11-18", "2026-11-18T04:00:00Z");
+        saveDone(bob, "Yesterday early", "2026-11-17", "2026-11-17T01:00:00Z");
+        saveDone(bob, "Yesterday late", "2026-11-17", "2026-11-17T09:00:00Z");
+        saveDone(bob, "Oldest kept", "2026-10-19", "2026-10-19T04:00:00Z");
+        saveDone(createUser("alice"), "Hers", "2026-11-16", "2026-11-16T04:00:00Z");
+        mvc.perform(save(bob, UUID.randomUUID(), "{\"text\": \"Open\", \"scheduledOn\": \"2026-11-10\"}")).andExpect(status().isOk());
+
+        mvc.perform(get("/api/tasks/done").with(as(bob)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].text", contains("Yesterday early", "Yesterday late", "Oldest kept")));
+    }
+
+    @Test
+    void doneTasksOlderThan30DaysAreClearedWhenTasksAreListed() throws Exception {
+        saveDone(bob, "Too old", "2026-10-18", "2026-10-18T04:00:00Z");
+        saveDone(bob, "Kept", "2026-10-19", "2026-10-19T04:00:00Z");
+        mvc.perform(save(bob, UUID.randomUUID(), "{\"text\": \"Old but open\", \"scheduledOn\": \"2026-09-01\"}")).andExpect(status().isOk());
+
+        mvc.perform(get("/api/tasks").with(as(bob))).andExpect(status().isOk());
+
+        assertThat(jdbc.sql("SELECT text FROM task ORDER BY text").query(String.class).list()).containsExactly("Kept", "Old but open");
+    }
+
+    @Test
     void savesAndClearsAPosition() throws Exception {
         UUID id = UUID.randomUUID();
         mvc.perform(save(bob, id, "{\"text\": \"Ranked\", \"position\": 1.5}"))
@@ -143,6 +168,11 @@ class TaskIntegrationTest extends IntegrationTest {
 
     private MockHttpServletRequestBuilder save(AppUserPrincipal who, UUID id, String json) {
         return put("/api/tasks/{id}", id).with(as(who)).with(xsrf()).contentType(MediaType.APPLICATION_JSON).content(json);
+    }
+
+    private void saveDone(AppUserPrincipal who, String text, String doneOn, String createdAt) throws Exception {
+        String json = "{\"text\": \"%s\", \"scheduledOn\": \"%s\", \"doneOn\": \"%s\", \"createdAt\": \"%s\"}".formatted(text, doneOn, doneOn, createdAt);
+        mvc.perform(save(who, UUID.randomUUID(), json)).andExpect(status().isOk());
     }
 
     private Instant createdAt(UUID id) {

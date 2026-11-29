@@ -1,11 +1,13 @@
 import { ProfileSwitch } from '../profile/ProfileSwitch'
+import { ChevronRight } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router'
 import type { Task } from '../../api/types'
 import { SyncStatus } from '../../app/SyncStatus'
 import { dayOfMonth, formatWeekday } from '../../lib/dates'
 import { eyebrow, pageTitle, textButton } from '../../lib/ui'
 import { AddTask } from './AddTask'
-import { useTasks } from './api'
+import { useDoneTasks, useTasks } from './api'
 import { useProfileId } from '../profile/useProfile'
 import { useTaskChange } from './queue'
 import { laterPosition, positionAt, splitTasks, todayPosition, useTaskToday } from './taskDates'
@@ -17,6 +19,7 @@ const LATER_SHOWN = 5
 
 export function TasksPage() {
   const tasks = useTasks()
+  const history = useDoneTasks()
   const profileId = useProfileId()
   const change = useTaskChange()
   const today = useTaskToday()
@@ -98,6 +101,14 @@ export function TasksPage() {
             </button>
           )}
         </section>
+      )}
+      {history.data && history.data.length > 0 && (
+        <Link to="/tasks/done" className="mt-7 flex min-h-13 items-center justify-between gap-4 border-t border-rule-2 text-[15px] font-semibold text-ink">
+          Done
+          <span className="flex items-center gap-1 font-mono text-[12px] font-normal text-muted">
+            {history.data.length} in 30 days<ChevronRight size={16} aria-hidden="true" />
+          </span>
+        </Link>
       )}
       {deleted && <UndoBar key={deleted.id} text="Task deleted" onUndo={() => { put(deleted); setDeleted(null) }} onDone={clearDeleted} />}
     </section>

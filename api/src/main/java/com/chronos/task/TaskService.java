@@ -15,6 +15,8 @@ import java.util.UUID;
 @Service
 public class TaskService {
 
+    static final int HISTORY_DAYS = 30;
+
     private final TaskRepository tasks;
     private final UserService users;
     private final Clock clock;
@@ -29,7 +31,23 @@ public class TaskService {
 
     /** {@code profileId} null means Personal. */
     public List<Task> list(long userId, Long profileId) {
-        return tasks.listFrom(profiles.resolve(userId, profileId).id(), users.today(userId));
+        long profile = profiles.resolve(userId, profileId).id();
+        LocalDate today = users.today(userId);
+        purge(profile, today);
+        return tasks.listFrom(profile, today);
+    }
+
+    /** Tasks done in the last {@value #HISTORY_DAYS} days, before today. */
+    public List<Task> listDone(long userId, Long profileId) {
+        long profile = profiles.resolve(userId, profileId).id();
+        LocalDate today = users.today(userId);
+        purge(profile, today);
+        return tasks.listDone(profile, today.minusDays(HISTORY_DAYS), today);
+    }
+
+    // Cleared on read rather than by a job: the server sleeps when idle.
+    private void purge(long profile, LocalDate today) {
+        tasks.deleteDoneBefore(profile, today.minusDays(HISTORY_DAYS));
     }
 
     /** The profile only applies when the task is new. */

@@ -33,6 +33,12 @@ public class TaskController {
         return tasks.list(principal.id(), profile).stream().map(TaskResponse::from).toList();
     }
 
+    @GetMapping("/done")
+    public List<TaskResponse> done(@AuthenticationPrincipal AppUserPrincipal principal,
+                                   @RequestParam(required = false) Long profile) {
+        return tasks.listDone(principal.id(), profile).stream().map(TaskResponse::from).toList();
+    }
+
     @PutMapping("/{id}")
     public TaskResponse save(@AuthenticationPrincipal AppUserPrincipal principal, @PathVariable UUID id,
                              @RequestParam(required = false) Long profile,

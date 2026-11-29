@@ -16,6 +16,7 @@ function api(initial: Task[] = [plumber, milk, old, photos]) {
   let list = initial
   return stubApi((r) => {
     if (r.method === 'GET' && r.url === '/api/tasks') return jsonResponse(list)
+    if (r.method === 'GET' && r.url === '/api/tasks/done') return jsonResponse(list.filter((t) => t.doneOn !== null && t.doneOn < '2026-11-18'))
     const id = r.url.replace('/api/tasks/', '')
     if (r.method === 'PUT') {
       const saved = { createdAt: '2026-11-18T06:30:00Z', ...list.find((t) => t.id === id), ...(r.body as Pick<Task, 'text' | 'scheduledOn' | 'doneOn'>), id }
@@ -56,6 +57,17 @@ describe('TasksPage', () => {
     expect(screen.queryByText('Old done')).not.toBeInTheDocument()
     expect(screen.getByText('1 of 2 done')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Later' })).getByText('Sort old photos')).toBeInTheDocument()
+  })
+
+  it('links to the done history with its count, and hides the link when it is empty', async () => {
+    api()
+    const { unmount } = renderWithProviders(<TasksPage />, { route: '/tasks' })
+    expect(await screen.findByRole('link', { name: /Done.*1 in 30 days/ })).toHaveAttribute('href', '/tasks/done')
+    unmount()
+    api([plumber])
+    renderWithProviders(<TasksPage />, { route: '/tasks' })
+    await screen.findByRole('listitem', { name: 'Call the plumber' })
+    expect(screen.queryByRole('link', { name: /Done/ })).not.toBeInTheDocument()
   })
 
   it('adds to Today and to Later, keeping focus', async () => {

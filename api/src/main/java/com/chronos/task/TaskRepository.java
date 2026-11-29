@@ -51,6 +51,23 @@ public class TaskRepository {
                 .list();
     }
 
+    /** Done on {@code from} up to the day before {@code today}; newest day first. */
+    public List<Task> listDone(long profileId, LocalDate from, LocalDate today) {
+        return jdbc.sql("""
+                        SELECT * FROM task
+                        WHERE profile_id = :profileId AND done_on >= :from AND done_on < :today
+                        ORDER BY done_on DESC, created_at, id
+                        """)
+                .param("profileId", profileId).param("from", from).param("today", today)
+                .query(Task.class)
+                .list();
+    }
+
+    public int deleteDoneBefore(long profileId, LocalDate before) {
+        return jdbc.sql("DELETE FROM task WHERE profile_id = :profileId AND done_on < :before")
+                .param("profileId", profileId).param("before", before).update();
+    }
+
     public int delete(UUID id, long userId) {
         return jdbc.sql("DELETE FROM task WHERE id = :id AND user_id = :userId").param("id", id).param("userId", userId).update();
     }

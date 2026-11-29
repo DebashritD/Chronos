@@ -7,6 +7,7 @@ import { SignupPage } from '../features/auth/SignupPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
 import { WelcomePage } from '../features/onboarding/WelcomePage'
 import { ProgressPage } from '../features/progress/ProgressPage'
+import { DonePage } from '../features/tasks/DonePage'
 import { TasksPage } from '../features/tasks/TasksPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { NotFound } from './NotFound'
@@ -40,6 +41,7 @@ export function AppRouter() {
       <Route element={<RequireAuth><Shell /></RequireAuth>}>
         <Route path="/" element={<TodayPage />} />
         <Route path="/tasks" element={<TasksPage />} />
+        <Route path="/tasks/done" element={<DonePage />} />
         <Route path="/habits" element={<HabitsPage />} />
         <Route path="/progress" element={<ProgressPage />} />
         <Route path="/settings" element={<AccountPage />} />
