@@ -18,6 +18,7 @@ import { openTodayCount, useTaskToday } from '../tasks/taskDates'
 import { StreakList } from '../stats/StreakList'
 import { HabitCard } from './HabitCard'
 import { localTodayWeek } from './localTodayWeek'
+import { SpeakButton } from '../voice/SpeakButton'
 import { todayItems, type TodayItem } from './todayItems'
 import { TodaySummary } from './TodaySummaryView'
 import { todaySummary } from './todaySummary'
@@ -126,6 +127,7 @@ export function TodayPage() {
             </div>
           </>
         )}
+        {data.habits.length > 0 && <SpeakButton />}
       </div>
       <aside aria-label="This week" className="hidden lg:flex lg:flex-col lg:gap-4 lg:border-l lg:border-rule-2 lg:pl-8">
         {data.habits.length > 0 && (

@@ -13,6 +13,7 @@ import { useTaskChange } from './queue'
 import { laterPosition, positionAt, splitTasks, todayPosition, useTaskToday } from './taskDates'
 import { TaskRow } from './TaskRow'
 import { UndoBar } from './UndoBar'
+import { SpeakButton } from '../voice/SpeakButton'
 import { shiftFor, useDragReorder, type DragState } from './useDragReorder'
 
 const LATER_SHOWN = 5
@@ -110,6 +111,7 @@ export function TasksPage() {
           </span>
         </Link>
       )}
+      <SpeakButton />
       {deleted && <UndoBar key={deleted.id} text="Task deleted" onUndo={() => { put(deleted); setDeleted(null) }} onDone={clearDeleted} />}
     </section>
   )
