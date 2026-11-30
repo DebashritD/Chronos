@@ -15,9 +15,20 @@ describe('DistributionBar', () => {
     expect(within(section).getByText('50%')).toBeInTheDocument()
   })
 
-  it('says when nothing is marked', () => {
-    render(<DistributionBar title="This week" caption="4 due" distribution={{ green: 0, yellow: 0, red: 0, grey: 0, total: 0 }} />)
+  it('says when nothing is marked, without a dash, a target label or an empty bar', () => {
+    const { container } = render(<DistributionBar title="This week" caption="0 due" distribution={{ green: 0, yellow: 0, red: 0, grey: 0, total: 0 }} />)
 
     expect(screen.getByText('Nothing marked yet')).toBeInTheDocument()
+    expect(screen.queryByText('–')).not.toBeInTheDocument()
+    expect(screen.queryByText('target')).not.toBeInTheDocument()
+    expect(container.querySelector('.rounded-full.bg-paper-2')).toBeNull()
+  })
+
+  it('shows the unmarked share instead of 0% while every due day is unmarked', () => {
+    render(<DistributionBar title="This week" caption="3 due" distribution={{ green: 0, yellow: 0, red: 0, grey: 3, total: 3 }} />)
+
+    expect(screen.getByText('Nothing marked yet')).toBeInTheDocument()
+    expect(screen.queryByText('0%')).not.toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Unmarked 3' })).toBeInTheDocument()
   })
 })
