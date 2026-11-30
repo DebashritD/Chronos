@@ -5,6 +5,7 @@ import { SwipeTabs } from './SwipeTabs'
 import { isTabActive, TABS } from './tabs'
 import { WakingNotice } from './WakingNotice'
 import { SyncToast } from './SyncToast'
+import { AppBadge } from '../features/badge/AppBadge'
 
 function topTabClass({ isActive }: { isActive: boolean }): string {
   return `flex h-full items-center border-b-2 text-[14px] font-semibold transition-colors ${
@@ -41,6 +42,7 @@ export function Shell() {
       </main>
       <WakingNotice />
       <SyncToast />
+      <AppBadge />
       <nav aria-label="Tabs"
         className="fixed inset-x-0 bottom-0 z-10 flex h-[calc(3.75rem+env(safe-area-inset-bottom))] border-t border-rule-2 bg-paper-2 pb-[env(safe-area-inset-bottom)] md:hidden">
         {TABS.map((tab) => {

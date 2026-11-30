@@ -1,4 +1,5 @@
 import { eyebrow, section } from '../../lib/ui'
+import { BadgeSetting } from '../badge/BadgeSetting'
 import { setThemePref, useThemePref, type ThemePref } from '../../lib/theme'
 
 const OPTIONS: [ThemePref, string][] = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]
@@ -20,6 +21,7 @@ export function AppearanceSection() {
         })}
       </div>
       <p className="mt-2 text-[12px] text-muted">System follows your phone’s dark mode. Saved on this device.</p>
+      <BadgeSetting />
     </section>
   )
 }
