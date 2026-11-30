@@ -226,10 +226,9 @@ export function SpeakButton() {
     <>
       <div aria-hidden="true" className="h-16 md:hidden" />
       {!undo && (
-        <button type="button" onClick={() => listen()}
-          className="fixed right-5 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 inline-flex h-12 items-center gap-2 rounded-full bg-ink pr-5 pl-4 text-[15px] font-semibold text-paper shadow-[0_6px_18px_rgb(29_27_24/0.25)] md:right-8 md:bottom-8">
-          <Mic size={18} strokeWidth={2.4} aria-hidden="true" />
-          Speak
+        <button type="button" aria-label="Speak" title="Speak" onClick={() => listen()}
+          className="fixed right-5 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 inline-flex h-14 w-14 items-center justify-center rounded-full bg-ink text-paper shadow-[0_6px_18px_rgb(29_27_24/0.25)] md:right-8 md:bottom-8">
+          <Mic size={22} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
       {body && <BottomSheet key={step.kind} title={title} onClose={close}>{body}</BottomSheet>}
