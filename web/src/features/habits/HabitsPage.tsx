@@ -17,6 +17,7 @@ import { useHabitAction, useHabits, type HabitAction } from './api'
 import { DeleteHabitSheet } from './DeleteHabitSheet'
 import { EditHabitSheet } from './EditHabitSheet'
 import { NewHabitSheet } from './NewHabitSheet'
+import { PageLoading } from '../../app/PageLoading'
 
 const mutedIconButton = iconButton.replace('text-ink', 'text-muted')
 
@@ -140,7 +141,7 @@ export function HabitsPage() {
         run={streaks.data?.find((s) => s.habitId === editing.id)?.current} />}
       {deleting && <DeleteHabitSheet habit={deleting} onClose={() => setDeleting(null)} />}
       {error && <p role="alert" className="mb-3 text-sm text-cell-red">{error}</p>}
-      {current.isPending && <p className="text-muted">Loading…</p>}
+      {current.isPending && <PageLoading className="" />}
       {current.data?.length === 0 && (
         <EmptyState title="No habits yet"
           action={<button type="button" className={inkButton} onClick={() => setCreating(true)}>Create your first habit</button>}>

@@ -22,6 +22,7 @@ import { SpeakButton } from '../voice/SpeakButton'
 import { todayItems, type TodayItem } from './todayItems'
 import { TodaySummary } from './TodaySummaryView'
 import { todaySummary } from './todaySummary'
+import { PageLoading } from '../../app/PageLoading'
 
 function TasksLine() {
   const tasks = useTasks()
@@ -64,7 +65,7 @@ export function TodayPage() {
   if (week.isPending) {
     return (
       <div>
-        <p className="text-muted">Loading…</p>
+        <PageLoading className="" />
         <SyncStatus className="mt-1" />
       </div>
     )

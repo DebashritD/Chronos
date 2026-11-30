@@ -12,6 +12,7 @@ import { useStreaks, useWeek } from '../stats/api'
 import { DistributionBar } from '../stats/DistributionBar'
 import { StreakList } from '../stats/StreakList'
 import { WeekTiles } from './WeekTiles'
+import { PageLoading } from '../../app/PageLoading'
 
 export function WeekPanel({ toggle }: { toggle: ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -23,7 +24,7 @@ export function WeekPanel({ toggle }: { toggle: ReactNode }) {
 
   // Offline and never loaded: the query is paused, not failing.
   if (isPending) {
-    return <>{toggle}<p className="mt-4 text-muted">{fetchStatus === 'paused' ? 'Connect to load this week.' : 'Loading…'}</p></>
+    return <>{toggle}<PageLoading offline={fetchStatus === 'paused' ? 'Connect to load this week.' : undefined} /></>
   }
   if (isError) return <>{toggle}<p role="alert" className="mt-4 text-cell-red">Couldn't load this week.</p></>
 

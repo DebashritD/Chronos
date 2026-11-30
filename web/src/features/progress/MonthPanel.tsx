@@ -10,6 +10,7 @@ import { eyebrow, iconButton, pageTitle, textButton } from '../../lib/ui'
 import { useMonth } from '../stats/api'
 import { DistributionBar } from '../stats/DistributionBar'
 import { CalendarGrid, scoreClass } from './CalendarGrid'
+import { PageLoading } from '../../app/PageLoading'
 
 /** Share of due periods (GREEN/YELLOW/RED/GREY) that were GREEN, or null when nothing was due. */
 function greenShare(habit: MonthHabit): number | null {
@@ -48,7 +49,7 @@ export function MonthPanel({ toggle }: { toggle: ReactNode }) {
   const { data, isPending, isError, fetchStatus } = useMonth(month)
 
   if (isPending) {
-    return <>{toggle}<p className="mt-4 text-muted">{fetchStatus === 'paused' ? 'Connect to load this month.' : 'Loading…'}</p></>
+    return <>{toggle}<PageLoading rows={2} offline={fetchStatus === 'paused' ? 'Connect to load this month.' : undefined} /></>
   }
   if (isError) return <>{toggle}<p role="alert" className="mt-4 text-cell-red">Couldn't load this month.</p></>
 

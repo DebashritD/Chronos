@@ -15,6 +15,7 @@ import { TaskRow } from './TaskRow'
 import { UndoBar } from './UndoBar'
 import { SpeakButton } from '../voice/SpeakButton'
 import { shiftFor, useDragReorder, type DragState } from './useDragReorder'
+import { PageLoading } from '../../app/PageLoading'
 
 const LATER_SHOWN = 5
 
@@ -69,7 +70,7 @@ export function TasksPage() {
         )}
       </div>
       <SyncStatus />
-      {tasks.isPending && <p className="mt-4 text-muted">Loading…</p>}
+      {tasks.isPending && <PageLoading />}
       {tasks.data && open.length + done.length + later.length === 0 && (
         <p className="mt-4 text-[15px] text-muted">Nothing to do. Add a task below.</p>
       )}

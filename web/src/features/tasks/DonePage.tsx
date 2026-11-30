@@ -14,6 +14,7 @@ import { useTaskChange } from './queue'
 import { carriedText, todayPosition, useTaskToday } from './taskDates'
 import { UndoBar } from './UndoBar'
 import { useHold } from './useHold'
+import { PageLoading } from '../../app/PageLoading'
 
 const newestFirst = (a: Task, b: Task) =>
   (b.doneOn ?? '').localeCompare(a.doneOn ?? '') || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)
@@ -80,7 +81,7 @@ export function DonePage() {
         {list.length > 0 && <p className="font-mono text-[12px] text-muted">{list.length === 1 ? '1 task' : `${list.length} tasks`}</p>}
       </div>
       <SyncStatus />
-      {done.isPending && <p className="mt-4 text-muted">Loading…</p>}
+      {done.isPending && <PageLoading />}
       {done.data && list.length === 0 && <p className="mt-4 text-[15px] text-muted">Nothing done in the last 30 days.</p>}
       {byDay(list).map(([day, items]) => {
         const label = day === yesterday ? 'Yesterday' : formatDay(day)
