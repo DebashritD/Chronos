@@ -297,6 +297,10 @@ Holding an open row (or a Later row) for 0.4s lifts it: scale 1.02, 8px corners,
 ### Done history
 When something was done in the last 30 days (before today), Tasks ends with a ruled link row: "Done" in Hanken 15px semibold, and on the right "N in 30 days" in mono 12px muted with a chevron. It opens the Done page (`/tasks/done`), which has a "‹ Tasks" back link, a "Last 30 days" eyebrow with the profile switch, and "Done" with a mono count. The Tasks tab stays lit. Tasks are grouped by day, newest first. Each day has a Bricolage 17px heading ("Yesterday", then "Tue 24 Nov") with a mono count over a `rule-2` line. Rows are task rows with a solid green circle and unstruck ink text; the carry note is computed against the day the task was done. Tapping the circle un-ticks the task and moves it to the bottom of today ("Moved to today", Undo). Holding for 0.4s, or right-clicking, opens a sheet: Not done, back to today; Do again today (a new copy, "Added to today"); and Delete in `accent`. None of these lift or drag the row. A centred mono footnote says done tasks older than 30 days are cleared; the server deletes them when tasks are read.
 
+### Locked marks (read-only picker)
+
+The API allows changes only within the last 7 days. Older Target, Minimum, Missed and unmarked cells in Week view still open the cell picker, but read-only: the name, period and streak line, then one ruled row with the mark (18px), its label and hint, the note in 15px ink, and a mono 12px muted line, "Older than 7 days, so it can't be changed." There are no choice buttons, Clear or note field. Future and not-due cells stay untappable.
+
 ### First load (`PageLoading`)
 
 When a page has nothing cached, it shows ruled skeleton rows in the shape of its list: a 40px paper-2 circle and two paper-2 bars over a rule line, with a soft pulse that reduced motion stops. A screen-reader "Loading…" is the status text. Offline, the "Connect to load…" line sits above the rows. Long waits are explained by the Shell's "Waking the server…" toast, not by the page.

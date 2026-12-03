@@ -311,4 +311,22 @@ describe('WeekPanel', () => {
 
     expect(await screen.findByRole('alertdialog', { name: 'Minimum limit reached' })).toBeInTheDocument()
   })
+  it('opens marks older than the edit window read-only', async () => {
+    const old = (cell: WeekCell): WeekCell => ({ ...cell, editable: false })
+    const cells = daily(['GREEN', 'GREY', 'PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING'])
+    const habit = { ...week.habits[0], cells: [old(cells[0]), old(cells[1]), ...cells.slice(2)] }
+    api((r) => (r.url.startsWith('/api/stats/week') ? jsonResponse({ ...week, habits: [habit] }) : undefined))
+    const { user } = renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress' })
+
+    await user.click(await screen.findByRole('button', { name: 'Read, Mon 16 Nov, Target hit' }))
+    const dialog = screen.getByRole('dialog', { name: 'Read, Mon 16 Nov' })
+    expect(within(dialog).getByText('Target hit')).toBeInTheDocument()
+    expect(within(dialog).getByText('great')).toBeInTheDocument()
+    expect(within(dialog).getByText(/older than 7 days/i)).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: /Minimum|Missed|Clear|Add note/ })).toBeNull()
+
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('button', { name: 'Read, Tue 17 Nov, Unmarked' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Read, Thu 19 Nov, Not marked yet' })).toBeDisabled()
+  })
 })
