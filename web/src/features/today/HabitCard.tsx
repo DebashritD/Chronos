@@ -8,6 +8,7 @@ import { hapticMark } from '../../lib/haptics'
 import { useSaveCheckIn } from '../stats/api'
 import { StreakLine } from './habitBits'
 import { Stamp } from './Stamp'
+import { washRow } from './washRow'
 
 const BUTTONS: { color: Color; label: string }[] = [
   { color: 'GREEN', label: 'Target' },
@@ -15,9 +16,9 @@ const BUTTONS: { color: Color; label: string }[] = [
   { color: 'RED', label: 'Missed' },
 ]
 
-function NotePreview({ note }: { note: string }) {
+function NotePreview({ note, onWash = false }: { note: string; onWash?: boolean }) {
   return (
-    <p className="mt-1 flex items-center gap-1 text-[12px] text-muted">
+    <p className={`mt-1 flex items-center gap-1 text-[12px] ${onWash ? 'text-ink/75' : 'text-muted'}`}>
       <NotebookPen size={12} className="flex-none" aria-hidden="true" />
       <span className="truncate">{note}</span>
     </p>
@@ -75,13 +76,13 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
     }
   }
 
-  const streakLine = <StreakLine habit={habit} cell={cell} streak={streak} now={now} className="mt-0.5" />
+  const streakLine = <StreakLine habit={habit} cell={cell} streak={streak} now={now} className={`mt-0.5 ${stamped ? 'text-ink/75' : 'text-muted'}`} />
   const errorLine = error && <p role="alert" className="mt-2 text-sm text-cell-red">{error}</p>
   const name = 'font-display text-[20px] leading-tight break-words text-ink'
 
   if (stamped) {
     return (
-      <article ref={articleRef} aria-labelledby={titleId} className="relative flex items-center gap-4 border-b border-rule py-2.5">
+      <article ref={articleRef} aria-labelledby={titleId} className={`relative flex items-center gap-4 py-2.5 ${washRow(cell.state as 'GREEN' | 'YELLOW')}`}>
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className={name}>
             {/* The ::after stretches the tap target over the whole row. */}
@@ -92,7 +93,7 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
           </h2>
           <p className="sr-only">{STATE_LABEL[cell.state]}</p>
           {streakLine}
-          {cell.note && <NotePreview note={cell.note} />}
+          {cell.note && <NotePreview note={cell.note} onWash />}
           {errorLine}
         </div>
         <Stamp color={cell.state as 'GREEN' | 'YELLOW'} pressed={popped === cell.state} onDone={() => setPopped(null)} />

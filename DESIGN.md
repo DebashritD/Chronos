@@ -16,6 +16,10 @@ colors:
   cell-green: "#1a7a43"
   cell-yellow: "#c08a00"
   yellow-ink: "#8a6200"
+  wash-green: "#c6d8c5"
+  wash-yellow: "#e6d4a4"
+  wash-green-ink: "#146236"
+  wash-yellow-ink: "#6e4e00"
   cell-red: "#c4391f"
   score-0: "#c4391f"
   score-1: "#d9761a"
@@ -64,7 +68,7 @@ typography:
     fontFeature: "tnum"
   stamp:
     fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
-    fontSize: "13px"
+    fontSize: "12px"
     fontWeight: 500
     letterSpacing: "0.14em"
   label:
@@ -120,16 +124,16 @@ components:
     height: "60px"
   tab-bar-active:
     textColor: "{colors.ink}"
-  stamp-target:
-    textColor: "{colors.cell-green}"
+  done-row-target:
+    backgroundColor: "{colors.wash-green}"
+    textColor: "{colors.wash-green-ink}"
     typography: "{typography.stamp}"
-    rounded: "{rounded.stamp}"
-    padding: "6px 10px"
-  stamp-minimum:
-    textColor: "{colors.yellow-ink}"
+    padding: "10px 20px"
+  done-row-minimum:
+    backgroundColor: "{colors.wash-yellow}"
+    textColor: "{colors.wash-yellow-ink}"
     typography: "{typography.stamp}"
-    rounded: "{rounded.stamp}"
-    padding: "6px 10px"
+    padding: "10px 20px"
   score-day:
     rounded: "{rounded.full}"
     size: "34px"
@@ -148,7 +152,7 @@ components:
 
 Every screen is one sheet torn from a desk calendar. A dark binding board runs across the top with a row of punched holes; below it hangs a single warm paper sheet with a perforated top edge and a thin stack of sheets showing underneath. Nothing floats on the sheet. Content is set straight onto the paper and divided the way a ledger is divided, with hairline rules, so the whole app reads as printed matter that a person marks by hand.
 
-The marks carry the meaning. A habit's day is a filled dot (Target), a half-filled dot (Minimum), an ✕ (Missed), or an empty circle (open or still ahead). A day that is done on Today gets a rubber stamp, set at a slight angle in coloured ink. Display type is an ink-trapped workshop grotesque for dates, names and numerals; the interface is a quiet grotesque; anything counted, timed or stamped is in a date-stamp mono.
+The marks carry the meaning. A habit's day is a filled dot (Target), a half-filled dot (Minimum), an ✕ (Missed), or an empty circle (open or still ahead). A habit that is done on Today gets a soft wash of its mark's colour and a small mono label. Display type is an ink-trapped workshop grotesque for dates, names and numerals; the interface is a quiet grotesque; anything counted, timed or stamped is in a date-stamp mono.
 
 The palette is quiet paper and ink, with colour reserved for the marks themselves and one brick-red accent for orientation (today, the active tab, section labels). Density is calm and single-column on phones, with generous ruled rows and 44 px touch targets throughout.
 
@@ -167,9 +171,10 @@ Warm off-white paper and near-black ink, with mark colours that look like stamp-
 - **Brick Accent** (accent): today's column tint (at 6%) and letter, the active tab underline, the active Week/Month underline, section labels, urgent countdowns, the account initial stamp, the PAUSED stamp, and Log out.
 
 ### Secondary (mark inks)
-- **Ledger Green** (cell-green): Target dots, the TARGET stamp, Target counts and lines.
+- **Ledger Green** (cell-green): Target dots, Target counts and lines.
 - **Mustard Fill** (cell-yellow): the filled half of a Minimum dot and its share of the distribution bar. Graphics only.
-- **Mustard Ink** (yellow-ink): Minimum text, the MINIMUM stamp, the outline of Minimum dots, the "restarts streak" warning.
+- **Mustard Ink** (yellow-ink): Minimum text, the outline of Minimum dots, the "restarts streak" warning.
+- **Done washes** (wash-green, wash-yellow, with wash-green-ink and wash-yellow-ink for the label): the background of a done row on Today. Light washes are green at 22% and mustard at 30% over paper; dark ones are 10% and 14%. The label inks keep ≥ 4.5:1 on their wash, and the streak line and note on a wash use ink at 75%.
 - **Correction Red** (cell-red): the Missed ✕, Missed counts, inline errors.
 
 ### Tertiary (score scale)
@@ -190,7 +195,7 @@ Warm off-white paper and near-black ink, with mark colours that look like stamp-
 ### Named Rules
 **The Ink-Only Text Rule.** Text uses ink, muted, accent, cell-green, yellow-ink or cell-red, each at least 4.5:1 on paper. Text never uses cell-yellow or faint.
 
-**The Colour Belongs to Marks Rule.** Green, mustard and red appear only on marks, stamps, counts and the score scale. Chrome and surfaces stay paper, ink and rules.
+**The Colour Belongs to Marks Rule.** Green, mustard and red appear only on marks, stamps, counts, the score scale and the done-row washes. Chrome and surfaces stay paper, ink and rules.
 
 ### Dark theme ("Lamplight")
 The same pad read under a lamp: warm charcoal paper, not black, and cream ink. Only the token values change. Every component uses the same roles, so nothing is restyled per screen.
@@ -245,7 +250,7 @@ Flat. Depth is told through paper, not light: the sheet sits on `paper-2`, its s
 
 ## Shapes
 
-Mostly square and ruled: rows and sections have no corners at all, and inputs are a single underline. Rounding is kept for things a hand would hold or press: 8 px on ink and outline buttons, 6 px on stamps, full circles for icon buttons, marks, score days and the floating pill. Repeating patterns are drawn with gradients: punched holes (22 px pitch), the perforation (10 px pitch), and 45° hatching for unmarked or paused stretches. Week lines and period brackets are 1.5 px.
+Mostly square and ruled: rows and sections have no corners at all, and inputs are a single underline. Rounding is kept for things a hand would hold or press: 8 px on ink and outline buttons, 6 px on stamps and desktop done rows, full circles for icon buttons, marks, score days and the floating pill. Repeating patterns are drawn with gradients: punched holes (22 px pitch), the perforation (10 px pitch), and 45° hatching for unmarked or paused stretches. Week lines and period brackets are 1.5 px.
 
 ## Components
 
@@ -283,8 +288,11 @@ The pad's alphabet, drawn as 16 px SVG and always paired with a text label.
 - **Bright and dim:** in each row, every Missed mark is at full strength, and so is everything after the last Missed. Non-Missed marks before the last Missed drop to 30%.
 - **Runs:** adjacent daily marks are joined by a 1.5 px line in the mark's colour; longer periods are a 1.5 px bracket with end ticks and the dot centred on it.
 
+### Done row
+A habit marked Target or Minimum on Today becomes a washed row: wash-green or wash-yellow behind it, a 1 px paper gap between rows, and a level label on the right (a Mark at 10 px, then TARGET or MINIMUM in mono capitals at 12 px with 0.14em tracking, in the wash ink). On phones the wash bleeds 20 px past the content to the tab pane's edges; from `md` up it is a tile with a 6 px radius and 12 px of side padding. Marking a habit plays a 240 ms press on the label (scale 1.18 → 1, ink fades in, `cubic-bezier(0.2, 0.9, 0.3, 1.25)`); under reduced motion nothing animates. Onboarding's practice row uses the same treatment.
+
 ### Rubber Stamp
-Shown on a done row on Today: mono capitals at 13 px with 0.14em tracking, a Mark at 11 px, a 2.5 px border with a 6 px radius and an inner rule. TARGET is cell-green, rotated −7°; MINIMUM is yellow-ink, rotated 5°. Marking a habit plays a 240 ms stamp press (scale 1.18 → 1, ink fades in, `cubic-bezier(0.2, 0.9, 0.3, 1.25)`); under reduced motion nothing animates. The same double rule frames the accent initial on Me and the small PAUSED stamp on Habits.
+A 2.5 px border with a 6 px radius and an inner rule. It frames the accent initial on Me and the small PAUSED stamp on Habits.
 
 ### Choice Row
 Today's open row: a display name, a mono streak line, then three equal 44 px buttons, "● Target", "◐ Minimum", "✕ Missed", split by dashed faint dividers, with `paper-2` on press.

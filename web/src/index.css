@@ -27,6 +27,11 @@
   --color-score-2: #c08a00;
   --color-score-3: #7a9a2a;
   --color-score-4: #1a7a43;
+  /* Done rows on Today: a soft wash of the mark, with label inks that keep ≥ 4.5:1 on it */
+  --color-wash-green: #c6d8c5;
+  --color-wash-yellow: #e6d4a4;
+  --color-wash-green-ink: #146236;
+  --color-wash-yellow-ink: #6e4e00;
 
   --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
@@ -68,6 +73,10 @@
     --color-score-2: #d9a21f;
     --color-score-3: #97b843;
     --color-score-4: #3fae6a;
+    --color-wash-green: #202a20;
+    --color-wash-yellow: #372e19;
+    --color-wash-green-ink: #3fae6a;
+    --color-wash-yellow-ink: #e2b13e;
   }
 }
 

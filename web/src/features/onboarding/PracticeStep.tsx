@@ -6,6 +6,7 @@ import { STATE_LABEL } from '../../lib/cells'
 import { hapticMark } from '../../lib/haptics'
 import { inkButton, textButton, underlineInput } from '../../lib/ui'
 import { Stamp } from '../today/Stamp'
+import { washRow } from '../today/washRow'
 import { explainBox, Hint, primaryButton, StepFooter, StepHeading } from './ui'
 
 const BUTTONS: { color: Color; label: string }[] = [
@@ -20,7 +21,7 @@ const HINTS = [
   'That’s it: tap to mark, tap again to change. Next when you’re ready.',
 ]
 const EXPLAIN: Record<Color, [string, string]> = {
-  GREEN: ['Target.', 'The full thing. The row folds into a stamp so done habits are easy to spot.'],
+  GREEN: ['Target.', 'The full thing. The row fills with green so done habits are easy to spot.'],
   YELLOW: ['Minimum.', 'A busy day, but you showed up. It still counts, and the streak keeps going.'],
   RED: ['Missed.', 'It happens. The streak starts over, so this is the one to avoid. The row stays open so you can change it.'],
 }
@@ -55,11 +56,11 @@ export function PracticeStep({ onNext }: { onNext(): void }) {
   }
 
   const streak = (
-    <p className="mt-1 font-mono text-[12px] text-muted">
+    <p className={`mt-0.5 font-mono text-[12px] ${stamped ? 'text-ink/75' : 'text-muted'}`}>
       {stamped ? <><b className="font-medium text-ink">1</b> day unbroken</> : 'Fresh start'}
     </p>
   )
-  const notePreview = note && <p className="mt-1 truncate text-[12px] text-muted">✎ {note}</p>
+  const notePreview = note && <p className={`mt-1 truncate text-[12px] ${stamped ? 'text-ink/75' : 'text-muted'}`}>✎ {note}</p>
   const [title, body] = mark ? EXPLAIN[mark] : [null, touched ? 'Cleared. The day is open again.' : 'Each tap saves straight away. You can change it until the day ends.']
 
   return (
@@ -69,7 +70,7 @@ export function PracticeStep({ onNext }: { onNext(): void }) {
       <Hint>{HINTS[hint]}</Hint>
       <div className="border-t border-rule">
         {stamped ? (
-          <article aria-label="Read" className="relative flex items-center gap-4 border-b border-rule py-4">
+          <article aria-label="Read" className={`relative flex items-center gap-4 py-2.5 ${washRow(mark)}`}>
             <div className="min-w-0 flex-1">
               <h2 className={name}>
                 <button type="button" aria-haspopup="dialog" onClick={openPicker} className="text-left after:absolute after:inset-0">Read</button>
