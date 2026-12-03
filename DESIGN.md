@@ -210,7 +210,7 @@ The same pad read under a lamp: warm charcoal paper, not black, and cream ink. O
 ### Hierarchy
 - **Display** (Bricolage 700, 54–78 px, line-height 0.85–1, −0.04em): today's date numeral (78 px), the large % Target figure (54 px), the account stepper value (40 px).
 - **Headline** (Bricolage 600, 29–38 px, line-height ~1.05, −0.03em): page titles ("Habits", "No red this week", the month name, the username), the sign-in headline.
-- **Title** (Bricolage 600, 15–26 px, tight, −0.03em): habit names (23 px on Today, 16–19 px in grids and lists), the summary headline (21 px), sheet titles (26 px), week and month navigation; streak numbers in 700.
+- **Title** (Bricolage 600, 15–26 px, tight, −0.03em): habit names (20 px on Today, 16–19 px in grids and lists), the summary headline (21 px), sheet titles (26 px), week and month navigation; streak numbers in 700.
 - **Body** (Hanken Grotesk 400–600, 14–16 px): sentences, notes, buttons (15 px, 600 for ink buttons), choice buttons (14 px, 500). Inputs are 16 px.
 - **Meta** (Geist Mono 400–500, 11–13 px): streak lines, frequencies, countdowns, counts, legends and stamps (13 px, 0.14em, capitals).
 - **Label / eyebrow** (Hanken Grotesk 600, 10–11 px, uppercase, 0.14–0.22em): used both above a page title ("Your pad", "Progress", "Account", Today's weekday) and as the heading of a ruled section ("Streaks", "Daily score", "Timezone"), in accent; weekday letters over grid columns, in muted.
@@ -222,7 +222,7 @@ The same pad read under a lamp: warm charcoal paper, not black, and cream ink. O
 
 ## Layout
 
-A single sheet, centred, capped at 1080 px. Sheet padding is 24 px on phones and 40 px from `md` up; the top padding is 28 px (40 px on desktop). Content stacks in one column on phones; sections follow one another with a 28 px gap above a `rule-2` line and 20 px below it. Rows inside a section are about 16 px top and bottom, divided by `rule`.
+A single sheet, centred, capped at 1080 px. Sheet padding is 24 px on phones and 40 px from `md` up; the top padding is 28 px (40 px on desktop). Content stacks in one column on phones; sections follow one another with a 28 px gap above a `rule-2` line and 20 px below it. Rows inside a section are about 16 px top and bottom, divided by `rule`. Today's habit rows are tighter: 10 px top and bottom, 2 px from name to streak line, 4 px above the mark buttons (still 44 px tall).
 
 On phones a fixed 60 px tab bar sits at the bottom (plus the safe-area inset), and the sheet pads 88 px at the bottom to clear it. From `md` up the tab bar disappears; the binding grows to 56 px and carries the display wordmark and the four text tabs, and the binding's punched holes are dropped. Today adds a side column on `lg` separated by a vertical rule.
 

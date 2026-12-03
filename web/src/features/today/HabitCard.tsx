@@ -75,13 +75,13 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
     }
   }
 
-  const streakLine = <StreakLine habit={habit} cell={cell} streak={streak} now={now} />
+  const streakLine = <StreakLine habit={habit} cell={cell} streak={streak} now={now} className="mt-0.5" />
   const errorLine = error && <p role="alert" className="mt-2 text-sm text-cell-red">{error}</p>
-  const name = 'font-display text-[23px] leading-tight break-words text-ink'
+  const name = 'font-display text-[20px] leading-tight break-words text-ink'
 
   if (stamped) {
     return (
-      <article ref={articleRef} aria-labelledby={titleId} className="relative flex items-center gap-4 border-b border-rule py-4">
+      <article ref={articleRef} aria-labelledby={titleId} className="relative flex items-center gap-4 border-b border-rule py-2.5">
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className={name}>
             {/* The ::after stretches the tap target over the whole row. */}
@@ -101,7 +101,7 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
   }
 
   return (
-    <article ref={articleRef} aria-labelledby={titleId} className="border-b border-rule py-4">
+    <article ref={articleRef} aria-labelledby={titleId} className="border-b border-rule py-2.5">
       <h2 id={titleId} className={name}>
         <button type="button" aria-haspopup="dialog" onClick={onOpen}
           className="text-left decoration-rule-2 underline-offset-4 hover:underline">
@@ -109,7 +109,7 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
         </button>
       </h2>
       {streakLine}
-      <div className="mt-2 grid grid-cols-3">
+      <div className="mt-1 grid grid-cols-3">
         {BUTTONS.map(({ color, label }, i) => {
           const pressed = cell.state === color
           const warn = color === 'YELLOW' && yellowResets
