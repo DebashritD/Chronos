@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CellState, MonthView } from '../../api/types'
 import { jsonResponse, requests, stubApi } from '../../test/http'
 import { renderWithProviders } from '../../test/utils'
@@ -24,7 +24,12 @@ function api() {
 }
 
 describe('MonthPanel', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-18T06:30:00Z'))
+  })
   afterEach(() => {
+    vi.useRealTimers()
     onlineManager.setOnline(true)
   })
 
@@ -61,6 +66,24 @@ describe('MonthPanel', () => {
     expect(read).toHaveTextContent('50% target')
     expect(within(read).getByRole('img', { name: 'Read, Sun 1 Nov, Target hit' }).querySelector('[data-mark="GREEN"]')).not.toBeNull()
     expect(within(read).getByRole('img', { name: 'Read, Mon 2 Nov, Missed' }).querySelector('[data-mark="RED"]')).not.toBeNull()
+  })
+
+  it('rings today on the calendar', async () => {
+    api()
+    renderWithProviders(<MonthPanel toggle={null} />, { route: '/progress?view=month' })
+
+    const overview = await screen.findByRole('region', { name: 'Daily score' })
+    expect(within(overview).getByRole('img', { name: 'Wed 18 Nov: nothing marked, today' })).toHaveAttribute('aria-current', 'date')
+  })
+
+  it('shows the new month, unmarked, when the saved month is last month', async () => {
+    vi.setSystemTime(new Date('2026-12-08T06:30:00Z'))
+    api()
+    renderWithProviders(<MonthPanel toggle={null} />, { route: '/progress?view=month' })
+
+    expect(await screen.findByRole('heading', { name: 'December 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Tue 8 Dec: nothing marked, today' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Read, Tue 8 Dec, Not marked yet' })).toBeInTheDocument()
   })
 
   it('moves between months', async () => {

@@ -1,6 +1,7 @@
 import type { CurrentPeriod, Habit, WeekHabit, WeekView } from '../../api/types'
 import { addDays, weekdayIndex } from '../../lib/dates'
 import { startOfDayIn, todayIn } from '../../lib/zonedTime'
+import { localWeek } from '../stats/localToday'
 
 type Schedule = Pick<Habit, 'frequency' | 'intervalDays' | 'startDate'>
 
@@ -26,15 +27,17 @@ export function periodContaining(schedule: Schedule, date: string): string | nul
 /**
  * The saved week with each active habit's current period re-derived for the device's today, so Today moves on to new
  * periods offline after midnight. Paused habits keep their saved current (the server still lists them in the week);
- * habits missing from the saved habits list (archived) are dropped. Same day (or habits not loaded): the saved week as is.
+ * habits missing from the saved habits list (archived) are dropped. A new week starts with empty cells (`localWeek`).
+ * Same day: the saved week as is; habits not loaded: only the dates move on.
  */
-export function localTodayWeek(week: WeekView, habits: Habit[] | undefined, timezone: string, now: Date): WeekView {
-  const today = todayIn(timezone, now)
-  if (today <= week.today || !habits) return week
-  const saved = new Map(week.habits.map((h) => [h.id, h]))
+export function localTodayWeek(saved: WeekView, habits: Habit[] | undefined, timezone: string, now: Date): WeekView {
+  const week = localWeek(saved, todayIn(timezone, now))
+  const today = week.today
+  if (week === saved || !habits) return week
+  const savedRows = new Map(week.habits.map((h) => [h.id, h]))
   const rows = habits
     .map((habit): WeekHabit => {
-      const row = saved.get(habit.id)
+      const row = savedRows.get(habit.id)
       const start = periodContaining(habit, today)
       let current: CurrentPeriod | null = null
       if (habit.status === 'PAUSED') {
@@ -50,5 +53,5 @@ export function localTodayWeek(week: WeekView, habits: Habit[] | undefined, time
         frequency: habit.frequency, intervalDays: habit.intervalDays ?? null, status: habit.status, current,
         cells: row?.cells ?? [] }
     })
-  return { ...week, today, habits: rows }
+  return { ...week, habits: rows }
 }

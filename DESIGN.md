@@ -168,7 +168,7 @@ The palette is quiet paper and ink, with colour reserved for the marks themselve
 Warm off-white paper and near-black ink, with mark colours that look like stamp-pad inks and a single brick-red accent.
 
 ### Primary
-- **Brick Accent** (accent): today's column tint (at 6%) and letter, the active tab underline, the active Week/Month underline, section labels, urgent countdowns, the account initial stamp, the PAUSED stamp, and Log out.
+- **Brick Accent** (accent): today's column tint (at 6%) and letter, the 1.5 px ring around today on the month calendar, the active tab underline, the active Week/Month underline, section labels, urgent countdowns, the account initial stamp, the PAUSED stamp, and Log out.
 
 ### Secondary (mark inks)
 - **Ledger Green** (cell-green): Target dots, Target counts and lines.
@@ -331,7 +331,7 @@ An on/off pill (46×28): ink track when on, `rule-2` when off, with a paper knob
 A full-width rounded bar split Target / Minimum / Missed, with the unmarked share hatched, over a mono legend that repeats each shape with its count.
 
 ### Daily Score Calendar
-A seven-column wall calendar of 34 px circles with 15 px display numerals in their score colour (see Colors); unmarked, today and future days are empty rings.
+A seven-column wall calendar of 34 px circles with 15 px display numerals in their score colour (see Colors); unmarked, today and future days are empty rings. Today also gets a 1.5 px `accent` outline, offset 2 px.
 
 ### Onboarding (/welcome)
 Six screens on a single sheet under the binding, with no tab bar. The top row has dots (the current one is an 18px ink pill) and a muted "Skip"; Skip jumps to the first-habit screen, which has no Skip. Each screen has an accent label, a display heading (34px, or 30px for long ones) and a full-width ink button pinned to the bottom. The try-it screens use accent "→" hints and `paper-2` explain boxes, and reuse the real habit row, stamp, picker, week marks and stepper with local state only. Starter habits are pill chips that turn ink when picked.

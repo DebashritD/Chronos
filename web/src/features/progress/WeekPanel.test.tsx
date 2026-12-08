@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Streak, WeekCell, WeekView } from '../../api/types'
 import { jsonResponse, problemResponse, requests, stubApi, type ApiRequest } from '../../test/http'
 import { subscribeSyncToast } from '../../lib/syncToast'
@@ -47,7 +47,12 @@ function api(overrides: (r: ApiRequest) => Response | undefined = () => undefine
 }
 
 describe('WeekPanel', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-18T06:30:00Z'))
+  })
   afterEach(() => {
+    vi.useRealTimers()
     onlineManager.setOnline(true)
   })
 
@@ -271,6 +276,15 @@ describe('WeekPanel', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Couldn’t sync Read. Refreshed.'))
     unsubscribe()
+  })
+
+  it('moves the saved week on to a new week, with empty cells, after midnight', async () => {
+    vi.setSystemTime(new Date('2026-11-23T06:30:00Z'))
+    api()
+    renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress' })
+
+    expect(await screen.findByRole('heading', { name: '23 – 29 Nov 2026' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /Nov/ }).filter((b) => b.closest('li'))).toHaveLength(0)
   })
 
   it('moves between weeks', async () => {

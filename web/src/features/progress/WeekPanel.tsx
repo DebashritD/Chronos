@@ -12,12 +12,14 @@ import { useStreaks, useWeek } from '../stats/api'
 import { DistributionBar } from '../stats/DistributionBar'
 import { StreakList } from '../stats/StreakList'
 import { WeekTiles } from './WeekTiles'
+import { localWeek, useToday } from '../stats/localToday'
 import { PageLoading } from '../../app/PageLoading'
 
 export function WeekPanel({ toggle }: { toggle: ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const start = searchParams.get('start') ?? undefined
-  const { data, isPending, isError, fetchStatus } = useWeek(start)
+  const { data: saved, isPending, isError, fetchStatus } = useWeek(start)
+  const today = useToday()
   const streaks = useStreaks()
   const now = useNow()
   const [picked, setPicked] = useState<{ habit: WeekHabit; cell: WeekCell } | null>(null)
@@ -28,6 +30,8 @@ export function WeekPanel({ toggle }: { toggle: ReactNode }) {
   }
   if (isError) return <>{toggle}<p role="alert" className="mt-4 text-cell-red">Couldn't load this week.</p></>
 
+  // Offline after midnight the saved week still carries yesterday; move it on to the device's today.
+  const data = start ? (today > saved.today ? { ...saved, today } : saved) : localWeek(saved, today)
   const goTo = (weekStart: string) => setSearchParams({ start: weekStart })
   const pickedStreak = picked ? streaks.data?.find((streak) => streak.habitId === picked.habit.id) : undefined
 

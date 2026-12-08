@@ -14,7 +14,7 @@ offline. Marks sync automatically when the connection returns.
 | Scope | Read + mark. Check-in save/clear works offline. Creating, editing, pausing and archiving habits needs a connection. |
 | Feedback | Quiet. Marks show instantly, with a small dim status line. Streaks and the yellow-limit dialog update after sync. |
 | Conflicts | Replay wins. A queued mark is sent as-is and overwrites the server value. No API change. |
-| New day offline | Today's periods are derived on the device from the saved habits, mirroring the server's `HabitSchedule`. |
+| New day offline | Today's periods are derived on the device from the saved habits, mirroring the server's `HabitSchedule`. Today, Week and Month show the device's date; a new week or month shows its dates with empty cells until it syncs (`features/stats/localToday.ts`). |
 | Approach | `vite-plugin-pwa` (Workbox) for the app shell, the TanStack Query persister (IndexedDB) for data, and TanStack paused mutations as the queue. |
 
 ## 1. App shell and saved data

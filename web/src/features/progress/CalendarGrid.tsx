@@ -20,8 +20,8 @@ export function scoreClass(score: number | null): string {
   return 'bg-score-4 text-paper'
 }
 
-/** One month as a Monday-first wall calendar: a serif numeral on a score-coloured circle. */
-export function CalendarGrid({ days }: { days: CalendarDay[] }) {
+/** One month as a Monday-first wall calendar: a serif numeral on a score-coloured circle; today has an accent ring. */
+export function CalendarGrid({ days, today }: { days: CalendarDay[]; today?: string }) {
   const blanks = days.length > 0 ? weekdayIndex(days[0].date) : 0
   return (
     <div className="grid grid-cols-7 gap-y-1.5">
@@ -32,8 +32,10 @@ export function CalendarGrid({ days }: { days: CalendarDay[] }) {
       ))}
       {Array.from({ length: blanks }, (_, i) => <div key={`blank-${i}`} data-blank />)}
       {days.map((day) => (
-        <div key={day.date} role="img" aria-label={day.label}
-          className={`mx-auto flex h-[34px] w-[34px] items-center justify-center rounded-full font-display text-[15px] ${day.className}`}>
+        <div key={day.date} role="img" aria-label={day.date === today ? `${day.label}, today` : day.label}
+          aria-current={day.date === today ? 'date' : undefined}
+          className={`mx-auto flex h-[34px] w-[34px] items-center justify-center rounded-full font-display text-[15px] ${day.className}${
+            day.date === today ? ' outline-[1.5px] outline-offset-2 outline-accent' : ''}`}>
           {dayOfMonth(day.date)}
         </div>
       ))}

@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MonthView, WeekView } from '../../api/types'
 import { jsonResponse, stubApi } from '../../test/http'
 import { renderWithProviders } from '../../test/utils'
@@ -22,6 +22,14 @@ function api() {
 }
 
 describe('ProgressPage', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-18T06:30:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('starts on the week and switches to the month', async () => {
     api()
     const { user } = renderWithProviders(<ProgressPage />, { route: '/progress' })

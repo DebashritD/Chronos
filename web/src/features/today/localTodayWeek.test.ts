@@ -51,10 +51,10 @@ describe('periodContaining', () => {
 })
 
 describe('localTodayWeek', () => {
-  it('returns the saved week unchanged on the same day or before habits load', () => {
+  it('returns the saved week unchanged on the same day, and only moves the date on before habits load', () => {
     const sameDay = new Date('2026-11-18T06:30:00Z')
     expect(localTodayWeek(week, habits, TZ, sameDay)).toBe(week)
-    expect(localTodayWeek(week, undefined, TZ, THU)).toBe(week)
+    expect(localTodayWeek(week, undefined, TZ, THU)).toEqual({ ...week, today: '2026-11-19' })
   })
 
   it('starts a fresh daily period on a new day', () => {
@@ -74,6 +74,8 @@ describe('localTodayWeek', () => {
   it('starts the next weekly period in a new week', () => {
     const view = localTodayWeek(week, habits, TZ, NEXT_MON)
     expect(view.today).toBe('2026-11-23')
+    expect(view.start).toBe('2026-11-23')
+    expect(view.habits.every((h) => h.cells.length === 0)).toBe(true)
     expect(currentOf(view, 3)).toEqual({ periodStart: '2026-11-23', state: 'PENDING', editable: true, note: null,
       closesAt: '2026-11-29T18:30:00Z' })
     expect(currentOf(view, 2)).toMatchObject({ periodStart: '2026-11-23', state: 'PENDING' })

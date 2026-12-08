@@ -11,6 +11,7 @@ import { useMonth } from '../stats/api'
 import { DistributionBar } from '../stats/DistributionBar'
 import { CalendarGrid, scoreClass } from './CalendarGrid'
 import { PageLoading } from '../../app/PageLoading'
+import { localMonth, useToday } from '../stats/localToday'
 
 /** Share of due periods (GREEN/YELLOW/RED/GREY) that were GREEN, or null when nothing was due. */
 function greenShare(habit: MonthHabit): number | null {
@@ -46,13 +47,16 @@ function HabitStrip({ habit }: { habit: MonthHabit }) {
 export function MonthPanel({ toggle }: { toggle: ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const month = searchParams.get('month') ?? undefined
-  const { data, isPending, isError, fetchStatus } = useMonth(month)
+  const { data: saved, isPending, isError, fetchStatus } = useMonth(month)
+  const today = useToday()
 
   if (isPending) {
     return <>{toggle}<PageLoading rows={2} offline={fetchStatus === 'paused' ? 'Connect to load this month.' : undefined} /></>
   }
   if (isError) return <>{toggle}<p role="alert" className="mt-4 text-cell-red">Couldn't load this month.</p></>
 
+  // Offline in a new month the saved month is last month's; show this one, unmarked, until it syncs.
+  const data = month ? saved : localMonth(saved, today)
   const goTo = (target: string) => setSearchParams({ view: 'month', month: target })
   const overview = data.overview.map(({ date, score }) => ({
     date,
@@ -79,7 +83,7 @@ export function MonthPanel({ toggle }: { toggle: ReactNode }) {
           <h3 className={eyebrow}>Daily score</h3>
           <span aria-hidden="true" className="text-[11px] font-medium tracking-[0.06em] text-muted">brighter = better day</span>
         </div>
-        <CalendarGrid days={overview} />
+        <CalendarGrid days={overview} today={today} />
         <div aria-hidden="true" className="mt-4 flex items-center gap-2 font-mono text-[11px] text-muted">
           <span>Missed</span>
           <span className="h-2 flex-1 rounded-full bg-linear-to-r from-score-0 via-score-2 to-score-4" />
