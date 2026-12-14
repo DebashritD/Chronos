@@ -71,10 +71,6 @@ class HabitIntegrationTest extends IntegrationTest {
                         """))
                 .andExpect(status().isBadRequest());
         mvc.perform(create("""
-                        {"name": "Run", "minText": "a", "targetText": "b", "frequency": "DAILY", "startDate": "2026-11-19"}
-                        """))
-                .andExpect(status().isBadRequest());
-        mvc.perform(create("""
                         {"name": " ", "minText": "a", "targetText": "b", "frequency": "DAILY"}
                         """))
                 .andExpect(status().isBadRequest());
@@ -82,6 +78,19 @@ class HabitIntegrationTest extends IntegrationTest {
                         {"name": "Run", "minText": "a", "targetText": "b", "frequency": "MONTHLY"}
                         """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createsAHabitStartingInTheFuture() throws Exception {
+        mvc.perform(create("""
+                        {"name": "Yoga", "minText": "a", "targetText": "b", "frequency": "DAILY", "startDate": "2026-11-21"}
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.startDate").value("2026-11-21"));
+        mvc.perform(get("/api/stats/week").with(as(bob)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.habits[0].name").value("Yoga"))
+                .andExpect(jsonPath("$.habits[0].current").doesNotExist());
     }
 
     @Test

@@ -563,4 +563,30 @@ describe('TodayPage', () => {
     await waitFor(() => expect(requests(fetchMock)).toContainEqual(expect.objectContaining({ url: '/api/tasks' })))
     expect(screen.queryByText(/left today/)).not.toBeInTheDocument()
   })
+
+  it('lists habits starting soon after the rest', async () => {
+    const habits: Habit[] = [
+      { id: 7, name: 'Yoga', minText: '1 pose', targetText: '20 min', frequency: 'DAILY', startDate: '2026-11-20',
+        status: 'ACTIVE', yellowCap: true },
+      { id: 9, name: 'Climb', minText: 'a', targetText: 'b', frequency: 'DAILY', startDate: '2026-11-19',
+        status: 'ACTIVE', yellowCap: true },
+    ]
+    api((r) => (r.url === '/api/habits' ? jsonResponse(habits) : undefined))
+    renderWithProviders(<TodayPage />)
+
+    const soon = await screen.findByRole('region', { name: 'Starting soon' })
+    expect(within(soon).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Climbtomorrow', 'YogaFri 20 Nov'])
+  })
+
+  it('shows only the starting-soon list when every habit is upcoming', async () => {
+    const yoga: Habit = { id: 7, name: 'Yoga', minText: '1 pose', targetText: '20 min', frequency: 'DAILY',
+      startDate: '2026-11-20', status: 'ACTIVE', yellowCap: true }
+    api((r) => (r.url === '/api/habits' ? jsonResponse([yoga]) : undefined), { ...week, habits: [week.habits[6]] })
+    renderWithProviders(<TodayPage />)
+
+    expect(await screen.findByRole('region', { name: 'Starting soon' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Create your first habit' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Speak' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /marked/ })).not.toBeInTheDocument()
+  })
 })

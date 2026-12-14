@@ -11,6 +11,7 @@ import { inkButton, eyebrow } from '../../lib/ui'
 import { browserTimezone, useSession } from '../auth/session'
 import { CellPicker } from '../checkin/CellPicker'
 import { useHabits } from '../habits/api'
+import { upcomingHabits } from '../habits/upcoming'
 import { WeekTiles } from '../progress/WeekTiles'
 import { useStreaks, useWeek } from '../stats/api'
 import { useTasks } from '../tasks/api'
@@ -20,6 +21,7 @@ import { HabitCard } from './HabitCard'
 import { localTodayWeek } from './localTodayWeek'
 import { SpeakButton } from '../voice/SpeakButton'
 import { todayItems, type TodayItem } from './todayItems'
+import { UpcomingList } from './UpcomingList'
 import { TodaySummary } from './TodaySummaryView'
 import { todaySummary } from './todaySummary'
 import { PageLoading } from '../../app/PageLoading'
@@ -75,6 +77,8 @@ export function TodayPage() {
   // After midnight with no fresh week (offline), today's periods are derived on the device.
   const data = localTodayWeek(week.data, habits.data, me?.timezone ?? browserTimezone(), now)
   const items = todayItems(data)
+  const upcoming = upcomingHabits(habits.data, data.today)
+  const allUpcoming = upcoming.length > 0 && upcoming.length === (habits.data ?? []).length
   const streakFor = (habitId: number) => streaks.data?.find((s) => s.habitId === habitId)
   const summary = todaySummary(items, now, (habitId) => streakFor(habitId)?.current)
   const pickedStreak = picked ? streakFor(picked.habit.id) : undefined
@@ -105,7 +109,7 @@ export function TodayPage() {
         </header>
         <SyncStatus />
         <TasksLine />
-        {data.habits.length === 0 ? (
+        {allUpcoming ? null : data.habits.length === 0 ? (
           <EmptyState title="Start your first chain"
             action={<Link to="/habits" className={inkButton}>Create your first habit</Link>}>
             Add a habit with a minimum and a target. Even the minimum keeps the day off red.
@@ -122,13 +126,14 @@ export function TodayPage() {
                     yellowLimit={atYellowLimit(s) ? s.yellowLimit : undefined} now={now} onOpen={() => setPicked(item)} />
                 )
                 return i === firstDone
-                  ? [<h2 key="done" className="mt-6 text-[11px] font-semibold tracking-[0.22em] text-muted uppercase">Done</h2>, habitCard]
+                  ? [<h2 key="done" className="mt-6 mb-2.5 text-[11px] font-semibold tracking-[0.22em] text-muted uppercase">Done</h2>, habitCard]
                   : [habitCard]
               })}
             </div>
           </>
         )}
-        {data.habits.length > 0 && <SpeakButton />}
+        <UpcomingList habits={upcoming} today={data.today} />
+        {data.habits.length > 0 && !allUpcoming && <SpeakButton />}
       </div>
       <aside aria-label="This week" className="hidden lg:flex lg:flex-col lg:gap-4 lg:border-l lg:border-rule-2 lg:pl-8">
         {data.habits.length > 0 && (

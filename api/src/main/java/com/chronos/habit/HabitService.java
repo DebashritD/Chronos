@@ -45,11 +45,7 @@ public class HabitService {
     @Transactional
     public Habit create(long userId, Long profileId, CreateHabitRequest request) {
         long profile = profiles.resolve(userId, profileId).id();
-        LocalDate today = userService.today(userId);
-        LocalDate startDate = request.startDate() == null ? today : request.startDate();
-        if (startDate.isAfter(today)) {
-            throw validation("startDate: may not be in the future");
-        }
+        LocalDate startDate = request.startDate() == null ? userService.today(userId) : request.startDate();
         Integer interval = request.intervalDays();
         checkInterval(request.frequency(), interval);
         long id = habits.insert(userId, profile, request.name().strip(), request.minText().strip(),

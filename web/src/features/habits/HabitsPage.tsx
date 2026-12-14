@@ -5,7 +5,6 @@ import { Link } from 'react-router'
 import { messageFor } from '../../api/errors'
 import type { Habit } from '../../api/types'
 import { frequencyLabel } from '../../lib/cells'
-import { formatDayMonth } from '../../lib/dates'
 import { EmptyState } from '../../app/EmptyState'
 import { Mark } from '../../app/Mark'
 import { useIsNeighbour } from '../../app/neighbour'
@@ -13,7 +12,9 @@ import { inkButton, eyebrow, iconButton, pageTitle } from '../../lib/ui'
 import { MOBILE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { useProfile } from '../profile/useProfile'
 import { useStreaks } from '../stats/api'
+import { useToday } from '../stats/localToday'
 import { useHabitAction, useHabits, type HabitAction } from './api'
+import { sinceText } from './upcoming'
 import { DeleteHabitSheet } from './DeleteHabitSheet'
 import { EditHabitSheet } from './EditHabitSheet'
 import { NewHabitSheet } from './NewHabitSheet'
@@ -41,6 +42,7 @@ function Rule({ kind, term, detail, faded }: { kind: 'GREEN' | 'YELLOW'; term: s
 export function HabitsPage() {
   const { maxYellows } = useProfile()
   const current = useHabits()
+  const today = useToday()
   const archived = useHabits('ARCHIVED')
   const habitAction = useHabitAction()
   const streaks = useStreaks()
@@ -73,7 +75,7 @@ export function HabitsPage() {
             {isPaused && <span className="stamp -rotate-6 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.14em] text-accent uppercase">Paused</span>}
           </div>
           <p className="mt-1.5 font-mono text-[11px] text-muted">
-            {frequencyLabel(habit.frequency, habit.intervalDays).toLowerCase()} · since {formatDayMonth(habit.startDate)}
+            {frequencyLabel(habit.frequency, habit.intervalDays).toLowerCase()} · {sinceText(habit, today)}
             {!isArchived && run !== undefined && <> · <b className={`font-medium text-ink ${isPaused ? 'opacity-50' : ''}`}>{run}</b> run</>}
             {habit.yellowCap && ` · ≤${maxYellows} minimums`}
           </p>

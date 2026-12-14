@@ -2,9 +2,10 @@ import { useId, useState, type FormEvent } from 'react'
 import { messageFor } from '../../api/errors'
 import type { Frequency, Habit, NewHabit } from '../../api/types'
 import { frequencyLabel } from '../../lib/cells'
-import { formatDayMonth } from '../../lib/dates'
 import { inkButton, outlineButton, textButton, underlineInput } from '../../lib/ui'
 import { useProfile } from '../profile/useProfile'
+import { useToday } from '../stats/localToday'
+import { sinceText } from './upcoming'
 
 interface HabitFormProps {
   /**
@@ -24,6 +25,7 @@ interface HabitFormProps {
 export function HabitForm({ habit, run = 0, submitLabel, onSubmit, onCancel, bare = false }: HabitFormProps) {
   const { maxYellows } = useProfile()
   const yellowCapId = useId()
+  const today = useToday()
   const [name, setName] = useState(habit?.name ?? '')
   const [minText, setMinText] = useState(habit?.minText ?? '')
   const [targetText, setTargetText] = useState(habit?.targetText ?? '')
@@ -127,7 +129,7 @@ export function HabitForm({ habit, run = 0, submitLabel, onSubmit, onCancel, bar
       {habit && (
         <div className="mb-4 border-t border-rule pt-3">
           <div className="flex flex-wrap items-center justify-between gap-x-3">
-            <span className="font-mono text-[11px] text-muted">{frequencyLabel(habit.frequency, habit.intervalDays).toLowerCase()} · since {formatDayMonth(habit.startDate)}</span>
+            <span className="font-mono text-[11px] text-muted">{frequencyLabel(habit.frequency, habit.intervalDays).toLowerCase()} · {sinceText(habit, today)}</span>
             {habit.status === 'ACTIVE' && (
               rescheduling
                 ? <button type="button" className={textButton} onClick={closeSchedule}>Keep {currentLabel}</button>

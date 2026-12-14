@@ -44,6 +44,15 @@ describe('HabitsPage', () => {
     expect(screen.getByRole('button', { name: 'Unarchive Piano' })).toBeInTheDocument()
   })
 
+  it('says when an upcoming habit starts', async () => {
+    const yoga: Habit = { ...read, id: 9, name: 'Yoga', startDate: '2099-01-05' }
+    api((r) => (r.method === 'GET' && r.url === '/api/habits' ? jsonResponse([yoga]) : undefined))
+    renderWithProviders(<HabitsPage />, { route: '/habits' })
+
+    const row = await screen.findByRole('listitem', { name: 'Yoga' })
+    expect(within(row).getByText(/daily · starts Mon 5 Jan/)).toBeInTheDocument()
+  })
+
   it('fades only the marks on a paused row, keeping text unfaded', async () => {
     api()
     renderWithProviders(<HabitsPage />, { route: '/habits' })

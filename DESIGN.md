@@ -273,7 +273,7 @@ Plain and pressable, like a pen on paper.
 - **Phone:** a `paper-2` bar with four text tabs in the order Today · Tasks · Progress · Me, in 13 px Hanken Grotesk 600, no icons. Inactive tabs are muted; the active one is ink with a 2 px accent underline.
 - **Desktop:** the same four tabs in the binding, on-binding at 65% when inactive and full on-binding with an accent underline when active.
 - **Manage habits** is reached from Me (an outline button on the Me sheet opens `/habits`), not a tab; Me stays lit while it is open.
-- **Habit edit** opens a bottom sheet ("Edit {name}") with the texts and the yellow limit, then the schedule in mono with a "Change schedule" text button (active habits only). That button expands a "New schedule" section in the same sheet (never a sheet on a sheet). It explains that the old habit moves to Archived and a new one starts today, keeping the run. The submit becomes "Start new schedule", disabled until the schedule differs, and "Keep {current}" collapses it. Archived rows add a trash icon before Restore. It opens a "Delete {name}?" sheet with an outline Cancel and an accent-filled "Delete forever" that fills the rest of the row.
+- **Habit edit** opens a bottom sheet ("Edit {name}") with the texts and the yellow limit, then the schedule in mono (its date part reads "starts Mon 21 Dec" while the habit hasn't begun, as on the Habits list, else "since 21 Nov") with a "Change schedule" text button (active habits only). That button expands a "New schedule" section in the same sheet (never a sheet on a sheet). It explains that the old habit moves to Archived and a new one starts today, keeping the run. The submit becomes "Start new schedule", disabled until the schedule differs, and "Keep {current}" collapses it. Archived rows add a trash icon before Restore. It opens a "Delete {name}?" sheet with an outline Cancel and an accent-filled "Delete forever" that fills the rest of the row.
 - **View toggles** (Week / Month) use the same text-and-underline pattern. Habit frequency is a native `<select>` on an underline with a chevron (`.select-chevron`), not a toggle.
 
 ### Marks
@@ -290,6 +290,9 @@ The pad's alphabet, drawn as 16 px SVG and always paired with a text label.
 
 ### Done row
 A habit marked Target or Minimum on Today becomes a washed row: wash-green or wash-yellow behind it, a 1 px paper gap between rows, and a level label on the right (a Mark at 10 px, then TARGET or MINIMUM in mono capitals at 12 px with 0.14em tracking, in the wash ink). On phones the wash bleeds 20 px past the content to the tab pane's edges; from `md` up it is a tile with a 6 px radius and 12 px of side padding. Marking a habit plays a 240 ms press on the label (scale 1.18 → 1, ink fades in, `cubic-bezier(0.2, 0.9, 0.3, 1.25)`); under reduced motion nothing animates. Onboarding's practice row uses the same treatment.
+
+### Starting soon
+When an active habit's start date is still ahead, Today ends with a "Starting soon" section after Done. It is derived on the device from the saved habits list, so it works offline. The heading is styled like the Done heading (11px, 600, 0.22em, uppercase, muted) with the same 24px above and 10px below. Each habit gets one ruled row, soonest first: the name in Bricolage 17px ink, and on the right the start in mono 12px muted, "tomorrow" or "Mon 21 Dec". Rows are not interactive. When every habit is upcoming, Today shows only the header and this section: no summary, no empty state, no Speak button.
 
 ### Rubber Stamp
 A 2.5 px border with a 6 px radius and an inner rule. It frames the accent initial on Me and the small PAUSED stamp on Habits.
