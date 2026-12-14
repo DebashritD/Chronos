@@ -91,8 +91,8 @@ export function TaskRow({ task, today, inLater = false, aside, onChange, onDelet
               </div>
             ) : (
               <button type="button" aria-label={`Edit ${task.text}`} onClick={() => { setDraft(task.text); setEditing(true) }}
-                className={`w-full text-left text-[15px] break-words ${done ? 'text-muted line-through decoration-faint' : 'text-ink'}`}>
-                {task.text}
+                className={`w-full text-left text-[15px] break-words transition-colors ${done ? 'text-muted' : 'text-ink'}`}>
+                <span className="strike" data-struck={done ? '' : undefined}>{task.text}</span>
               </button>
             )}
             {note && <p className="mt-0.5 font-mono text-[12px] text-muted">{note}</p>}

@@ -111,6 +111,56 @@ body {
     background-repeat: repeat-x;
     background-position: 11px calc(100% - 9px);
   }
+  /* The binding's holes as a status light: an overlay on the same grid as .binding, styled per data-mode. */
+  .binding-holes {
+    background-image: radial-gradient(circle, var(--color-muted) 0 3.5px, transparent 4px);
+    background-size: 22px 10px;
+    background-repeat: repeat-x;
+    background-position: 11px calc(100% - 9px);
+    mask-repeat: no-repeat;
+  }
+  /* Offline: each hole becomes a ring, as if the sheet behind were gone. */
+  .binding-holes[data-mode='hollow'] {
+    background-image: radial-gradient(circle, var(--color-binding) 0 2px, var(--color-paper-2) 2.5px 3.5px, transparent 4px);
+  }
+  /* Pulling: holes darken left to right; the width comes from the pull. */
+  .binding-holes[data-mode='fill'] {
+    mask-image: linear-gradient(#000, #000);
+  }
+  /* Refreshing or uploading: a soft band crosses the row. */
+  .binding-holes[data-mode='ripple'] {
+    mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+    mask-size: 132px 100%;
+    animation: holes-ripple 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  /* Server waking: the whole row breathes slowly. */
+  .binding-holes[data-mode='pulse'] {
+    animation: holes-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes holes-ripple {
+    from { mask-position: -132px 0; }
+    to { mask-position: 100vw 0; }
+  }
+  @keyframes holes-pulse {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.8; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* No moving band or breathing: the holes simply dim while it lasts. */
+    .binding-holes[data-mode='ripple'], .binding-holes[data-mode='pulse'] { animation: none; mask-image: none; opacity: 0.55; }
+  }
+
+  /* A done task is struck through like a pen stroke, left to right (and line by line when it wraps). */
+  .strike {
+    background-image: linear-gradient(var(--color-faint), var(--color-faint));
+    background-repeat: no-repeat;
+    background-position: 0 56%;
+    background-size: 0 1px;
+    transition: background-size 280ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .strike[data-struck] {
+    background-size: 100% 1px;
+  }
   /* Torn-off top edge of a sheet */
   .perforated {
     background-image: radial-gradient(circle at 5px 0, var(--color-binding) 2.5px, transparent 3px);

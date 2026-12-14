@@ -4,6 +4,7 @@ import { createRef } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { createQueryClient } from '../api/queryClient'
 import { MIN_SPIN_MS, PullToRefresh, type PullToRefreshHandle } from './PullToRefresh'
+import { getBindingState } from './bindingState'
 
 function renderChip(refetchMs: number) {
   const queryClient = createQueryClient({ retry: false })
@@ -15,7 +16,6 @@ function renderChip(refetchMs: number) {
   return ref
 }
 
-const chip = () => screen.getByRole('status').parentElement!
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -33,7 +33,7 @@ test('spins for at least 400ms when the refetch is quick, then returns to idle',
   expect(screen.getByText('Refreshing')).toBeInTheDocument()
   await act(() => vi.advanceTimersByTimeAsync(1))
   expect(screen.queryByText('Refreshing')).not.toBeInTheDocument()
-  expect(chip().style.transform).toBe('translateY(-44px)')
+  expect(getBindingState()).toMatchObject({ pull: 0, refreshing: false })
 })
 
 test('keeps spinning until a slow refetch finishes', async () => {
@@ -50,5 +50,14 @@ test('a new pull works once it is idle again', async () => {
   act(() => ref.current!.release(300))
   await act(() => vi.advanceTimersByTimeAsync(MIN_SPIN_MS))
   act(() => ref.current!.move(100))
-  expect(chip().style.transform).toBe('translateY(6px)')
+  expect(getBindingState().pull).toBeGreaterThan(0)
+  expect(getBindingState().pull).toBeLessThan(1)
+})
+
+test('tells the binding to ripple while refreshing', async () => {
+  const ref = renderChip(1000)
+  act(() => ref.current!.release(300))
+  expect(getBindingState()).toMatchObject({ pull: 0, refreshing: true })
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(getBindingState().refreshing).toBe(false)
 })

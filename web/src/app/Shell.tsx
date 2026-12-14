@@ -5,6 +5,7 @@ import { SwipeTabs } from './SwipeTabs'
 import { isTabActive, TABS } from './tabs'
 import { WakingNotice } from './WakingNotice'
 import { SyncToast } from './SyncToast'
+import { BindingHoles } from './BindingHoles'
 import { AppBadge } from '../features/badge/AppBadge'
 
 function topTabClass({ isActive }: { isActive: boolean }): string {
@@ -35,6 +36,7 @@ export function Shell() {
             })}
           </nav>
         </div>
+        <BindingHoles />
       </header>
       <main className="perforated sheet-edges mx-auto w-full max-w-[1080px] bg-paper px-6 pt-7 pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:flex max-md:min-h-[calc(100dvh-2.25rem)] max-md:flex-col md:mb-10 md:px-10 md:pt-10 md:pb-12">
         {/* Keyed by profile, so switching closes any open picker or sheet and keeps the tab. */}
