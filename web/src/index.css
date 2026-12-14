@@ -213,6 +213,85 @@ body {
     70% { transform: scale(1.04) rotate(-9deg); }
     100% { opacity: 0.92; transform: rotate(-8deg); }
   }
+
+  /* A Today tap's tear-off slip: stamped (or sealed) where the row was, then peeled away after --hold */
+  .slip {
+    transform-origin: 15% 0;
+    box-shadow: 0 10px 24px rgb(29 27 24 / 0.18);
+    animation: slip-peel 520ms cubic-bezier(0.55, 0, 0.75, 0.2) var(--hold) both;
+  }
+  /* Torn top edge, in the slip's own wash */
+  .slip::before {
+    content: '';
+    position: absolute;
+    inset: -3px 0 auto;
+    height: 6px;
+    background: radial-gradient(circle at 5px 6px, transparent 2.5px, currentColor 3px);
+    background-size: 10px 6px;
+    color: inherit;
+  }
+  .slip.bg-wash-green::before { color: var(--color-wash-green); }
+  .slip.bg-wash-yellow::before { color: var(--color-wash-yellow); }
+  @keyframes slip-peel {
+    0% { transform: none; opacity: 1; }
+    25% { transform: rotate(-1deg) translateY(2px); }
+    100% { transform: rotate(9deg) translate(60px, 220px); opacity: 0; }
+  }
+  .slip-dip {
+    animation: slip-dip 260ms ease-out 150ms both;
+  }
+  @keyframes slip-dip {
+    0%, 100% { transform: none; }
+    35% { transform: translateY(1.5px); }
+  }
+  .slip-thud {
+    animation: slip-thud 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+  .slip-thud::after {
+    content: '';
+    position: absolute;
+    inset: -6px -8px;
+    border: 1.5px solid var(--color-cell-green);
+    border-radius: 6px;
+    animation: seal-spread 520ms ease-out 170ms both;
+  }
+  @keyframes slip-thud {
+    0% { opacity: 0; transform: scale(2.1) rotate(-9deg); }
+    45% { opacity: 1; transform: scale(0.92) rotate(-2deg); }
+    70% { transform: scale(1.04) rotate(0); }
+    100% { opacity: 1; transform: none; }
+  }
+  .slip-seal {
+    animation: slip-seal 480ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+  .slip-seal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    animation: seal-spread 560ms ease-out 200ms both;
+  }
+  @keyframes slip-seal {
+    0% { opacity: 0; transform: translateY(-50%) scale(2.3) rotate(-22deg); }
+    45% { opacity: 0.95; transform: translateY(-50%) scale(0.9) rotate(-6deg); }
+    70% { transform: translateY(-50%) scale(1.04) rotate(-9deg); }
+    100% { opacity: 0.92; transform: translateY(-50%) rotate(-8deg); }
+  }
+  @keyframes seal-spread {
+    from { opacity: 0.7; transform: scale(0.9); }
+    to { opacity: 0; transform: scale(1.5); }
+  }
+  .confetti {
+    left: 0;
+    top: 0;
+    animation: confetti var(--dur) cubic-bezier(0.2, 0.6, 0.4, 1) 180ms both;
+  }
+  @keyframes confetti {
+    0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+    32% { transform: translate(calc(var(--dx) * 0.9), var(--dy)) rotate(calc(var(--rot) * 0.4)); opacity: 1; }
+    100% { transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) + var(--fall))) rotate(var(--rot)); opacity: 0; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

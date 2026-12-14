@@ -13,6 +13,8 @@ import { lastMilestone, milestoneFor, predictStreak, SEAL_HOLD, type MilestoneTi
 import { claimSeal, predict, usePredictedStreak } from './predictedStreak'
 import { Seal } from './Seal'
 import { StreakTrack } from './StreakTrack'
+import { streakText } from './streakText'
+import type { TodayMark } from './TearSlips'
 import { washRow } from './washRow'
 
 const BUTTONS: { color: Color; label: string }[] = [
@@ -51,13 +53,15 @@ interface HabitCardProps {
   /** N while this habit is at its yellow limit. */
   yellowLimit?: number
   onOpen(): void
+  /** A Today tap on Target or Minimum (not the picker), with the row's box before it moves. */
+  onMarked?(mark: TodayMark): void
 }
 
 /**
  * One habit on Today as a ruled row. Open: one-tap Target / Minimum / Missed. Target or Minimum: a stamped row that
  * opens the picker. Both share the <article> root so the node (and this state) survives the switch.
  */
-export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: HabitCardProps) {
+export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen, onMarked }: HabitCardProps) {
   const saveCheckIn = useSaveCheckIn()
   const queryClient = useQueryClient()
   const titleId = useId()
@@ -102,6 +106,20 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
     else hapticMark(color)
     if (predicted !== null && streak !== undefined) predict(habit.id, periodStart, predicted, streak)
     if (celebrate) setLandAfter(SEAL_HOLD[celebrate])
+    const box = articleRef.current?.getBoundingClientRect()
+    if (color !== 'RED' && box) {
+      const words = predicted === null ? null : streakText(habit.frequency, predicted)
+      onMarked?.({
+        habitId: habit.id,
+        name: habit.name,
+        color,
+        rect: { top: box.top, left: box.left, right: box.right, height: box.height },
+        streak: predicted,
+        streakLine: words && (words.count === null ? words.rest : `${words.count} ${words.rest}`),
+        unit: streakText(habit.frequency, 2).rest,
+        milestone: celebrate,
+      })
+    }
     try {
       await saveCheckIn.mutateAsync({ habitId: habit.id, periodStart, color, note: cell.note })
       // A miss gets a quiet word instead of the wash.

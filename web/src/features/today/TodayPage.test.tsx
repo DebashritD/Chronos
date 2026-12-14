@@ -5,6 +5,7 @@ import type { CurrentPeriod, Habit, Streak, Task, WeekCell, WeekView } from '../
 import { jsonResponse, problemResponse, requests, stubApi, type ApiRequest } from '../../test/http'
 import { subscribeSyncToast } from '../../lib/syncToast'
 import { renderWithProviders } from '../../test/utils'
+import { stubMedia } from '../../test/touch'
 import { resetPredictions } from './predictedStreak'
 import { TodayPage } from './TodayPage'
 
@@ -681,5 +682,88 @@ describe('TodayPage', () => {
     expect(screen.queryByRole('link', { name: 'Create your first habit' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Speak' })).not.toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /marked/ })).not.toBeInTheDocument()
+  })
+
+  function markStretch(current: number, color: 'GREEN' | 'YELLOW' = 'GREEN', yellowRun = 0) {
+    let after = false
+    api((r) => {
+      if (r.method === 'PUT') {
+        after = true
+        return jsonResponse({ periodStart: '2026-11-18', color, note: null })
+      }
+      if (r.url.startsWith('/api/stats/week')) return jsonResponse(after ? weekWith(5, color) : week)
+      if (r.url === '/api/stats/streaks') return jsonResponse(streaksWith(5, current, yellowRun))
+      return undefined
+    })
+    return renderWithProviders(<TodayPage />)
+  }
+
+  it('tears off a slip with a seal when a tap reaches a milestone, and says so', async () => {
+    const { user } = markStretch(6)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 6'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+
+    const slip = document.querySelector('[data-slip="5"]')
+    expect(slip).not.toBeNull()
+    expect(slip).toHaveAttribute('aria-hidden', 'true')
+    expect(slip?.querySelector('[data-seal]')?.getAttribute('data-seal')).toBe('7')
+    expect(screen.getByText('Stretch, 7 days unbroken.')).toBeInTheDocument()
+  })
+
+  it('tears off a plain slip off a milestone', async () => {
+    const { user } = markStretch(4)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 4'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+
+    const slip = document.querySelector('[data-slip="5"]')
+    expect(slip).not.toBeNull()
+    expect(slip?.querySelector('[data-seal]')).toBeNull()
+    expect(slip).toHaveTextContent('TARGET')
+  })
+
+  it('gives a mustard seal to a Minimum that reaches a milestone', async () => {
+    const { user } = markStretch(2, 'YELLOW')
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 2'))
+    await user.click(within(stretch).getByRole('button', { name: /^Minimum/ }))
+
+    const seal = document.querySelector('[data-slip="5"] [data-seal]')
+    expect(seal?.getAttribute('data-seal')).toBe('3')
+    expect(seal).toHaveClass('text-yellow-ink')
+  })
+
+  it('has no seal for a Minimum that restarts the streak', async () => {
+    const { user } = markStretch(6, 'YELLOW', 2)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 6'))
+    await user.click(within(stretch).getByRole('button', { name: /^Minimum/ }))
+
+    expect(document.querySelector('[data-slip="5"]')).not.toBeNull()
+    expect(document.querySelector('[data-slip="5"] [data-seal]')).toBeNull()
+  })
+
+  it('draws no slip for a mark made in the picker', async () => {
+    const { user } = markStretch(6)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await user.click(within(stretch).getByRole('button', { name: 'Stretch' }))
+    const dialog = screen.getByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: /target/i }))
+
+    await waitFor(() => expect(stretch).toHaveTextContent('Target hit'))
+    expect(document.querySelector('[data-slip]')).toBeNull()
+  })
+
+  it('with reduced motion, draws no slip but still shows the new seal and says so', async () => {
+    stubMedia({ mobile: true, reduced: true })
+    const { user } = markStretch(6)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 6'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+
+    await waitFor(() => expect(stretch.querySelector('[data-seal]')?.getAttribute('data-seal')).toBe('7'))
+    expect(document.querySelector('[data-slip]')).toBeNull()
+    expect(screen.getByText('Stretch, 7 days unbroken.')).toBeInTheDocument()
   })
 })
