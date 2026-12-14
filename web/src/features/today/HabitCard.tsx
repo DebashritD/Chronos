@@ -30,11 +30,13 @@ function NotePreview({ note, onWash = false }: { note: string; onWash?: boolean 
   )
 }
 
+const SEAL_LAND_MS = 480 // keep in step with .seal-land in index.css
+
 /** The last earned milestone at a row's right end; `landAfter` (ms) delays its landing to when the slip peels. */
 function RowSeal({ n, landAfter, onLanded }: { n: number; landAfter: number | null; onLanded(): void }) {
   return (
     <span data-seal={n} onAnimationEnd={onLanded} style={landAfter === null ? undefined : { animationDelay: `${landAfter}ms` }}
-      className={`flex-none -rotate-8 text-cell-green opacity-92 ${n >= 30 ? 'size-11' : 'size-[38px]'} ${landAfter === null ? '' : 'seal-land'}`}>
+      className={`flex-none [transform:rotate(-8deg)] text-cell-green opacity-92 ${n >= 30 ? 'size-11' : 'size-[38px]'} ${landAfter === null ? '' : 'seal-land'}`}>
       <Seal variant="row" n={n} className="size-full" />
     </span>
   )
@@ -82,6 +84,13 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
     }
   }, [collapsedJustNow])
 
+  // animationend never fires under reduced motion, in jsdom or a hidden tab, so the landing state clears on a timer too.
+  useEffect(() => {
+    if (landAfter === null) return
+    const timer = setTimeout(() => setLandAfter(null), landAfter + SEAL_LAND_MS + 300)
+    return () => clearTimeout(timer)
+  }, [landAfter])
+
   async function mark(color: Color): Promise<void> {
     if (cell.state === color) return
     setError(null)
@@ -100,6 +109,7 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen }: Hab
       setMissedJustNow(color === 'RED')
     } catch (err) {
       setError(messageFor(err))
+      setLandAfter(null)
     }
   }
 

@@ -164,6 +164,27 @@ describe('TodayPage', () => {
     expect(stretch.querySelector('[data-track]')?.getAttribute('data-track')).toBe('15-30')
   })
 
+  it('clears the seal landing state without animationend', async () => {
+    let after = false
+    api((r) => {
+      if (r.method === 'PUT') {
+        after = true
+        return jsonResponse({ periodStart: '2026-11-18', color: 'GREEN', note: null })
+      }
+      if (r.url.startsWith('/api/stats/week')) return jsonResponse(after ? weekWith(5, 'GREEN') : week)
+      if (r.url === '/api/stats/streaks') return jsonResponse(streaksWith(5, 14))
+      return undefined
+    })
+    const { user } = renderWithProviders(<TodayPage />)
+
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 14'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+
+    await waitFor(() => expect(stretch.querySelector('[data-seal]')).toHaveClass('seal-land'))
+    await waitFor(() => expect(stretch.querySelector('[data-seal]')).not.toHaveClass('seal-land'), { timeout: 4000 })
+  }, 8000)
+
   it('restarts the shown streak when a Minimum past the limit restarts it', async () => {
     let after = false
     api((r) => {
