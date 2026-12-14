@@ -28,6 +28,14 @@ export function pendingCheckIns(queryClient: QueryClient): number {
   return queryClient.isMutating({ mutationKey: CHECK_IN_KEY })
 }
 
+/** Whether a mark for this habit is still queued or in flight, so the cached streak may not include it yet. */
+export function hasPendingCheckIn(queryClient: QueryClient, habitId: number): boolean {
+  return queryClient
+    .getMutationCache()
+    .findAll({ mutationKey: CHECK_IN_KEY, status: 'pending' })
+    .some((mutation) => (mutation.state.variables as CheckInVars | undefined)?.habitId === habitId)
+}
+
 /** Refresh stats once, after the last queued mark (the settling one still counts as pending here). */
 export function checkInSynced(queryClient: QueryClient): Promise<void> | undefined {
   if (pendingCheckIns(queryClient) > 1) return undefined

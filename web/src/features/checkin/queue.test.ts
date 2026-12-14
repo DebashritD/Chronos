@@ -12,7 +12,7 @@ import { problemResponse, requests, stubApi } from '../../test/http'
 import { memoryStorage } from '../../test/storage'
 import { authRestored } from './authGate'
 import type { CheckInVars } from './patchWeek'
-import { CHECK_IN_KEY, discardCheckIns, pendingCheckIns, resumeCheckIns } from './queue'
+import { CHECK_IN_KEY, discardCheckIns, hasPendingCheckIn, pendingCheckIns, resumeCheckIns } from './queue'
 
 const WEEK_KEY = ['stats', 'week', 'current']
 const week: WeekView = {
@@ -116,6 +116,18 @@ describe('check-in queue', () => {
 
     await waitFor(() => expect(pendingCheckIns(queryClient)).toBe(0))
     expect(writes(fetchMock)).toHaveLength(11)
+  })
+
+  it('tells whether a mark for a habit is still waiting', async () => {
+    stubApi(() => noContent())
+    onlineManager.setOnline(false)
+    mark(GREEN)
+
+    await waitFor(() => expect(hasPendingCheckIn(queryClient, 1)).toBe(true))
+    expect(hasPendingCheckIn(queryClient, 2)).toBe(false)
+
+    onlineManager.setOnline(true)
+    await waitFor(() => expect(hasPendingCheckIn(queryClient, 1)).toBe(false))
   })
 
   it('keeps a mark through a 401, signs out, and resends it once signed back in', async () => {
