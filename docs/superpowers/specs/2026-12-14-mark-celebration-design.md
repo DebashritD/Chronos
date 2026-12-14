@@ -90,12 +90,15 @@ Every Today habit row, open or done, carries its streak's progress. `lastMilesto
 
 **The streak shown right after a mark.** The streaks query refreshes only after the server sync, so the row would show
 the old count until then (and all day offline). Today therefore shows a predicted streak: after a Today tap from an
-unmarked cell, `streak + 1` (or 1 when a Minimum restarts the streak) is kept in memory against `habitId:periodStart` and
-used while the server value is lower. The streak line, track and earned seal all read it. Un-marking clears it. This
-uses the same trust check as the milestone prediction: if the streak isn't trusted, no prediction is stored.
+unmarked cell, `streak + 1` (or 1 when a Minimum restarts the streak) is kept in memory against `habitId:periodStart`,
+with the streak it was based on. While the row is done and the server still reports that base streak, the row shows the
+prediction; once the server's value changes, the server wins. An un-marked row ignores it. The streak line, track and
+earned seal all read it. It uses the same trust check as the milestone prediction: if the streak isn't trusted, no
+prediction is stored.
 
-**After a milestone tap**, the row in Done first shows the old seal; when the slip starts to peel, its small seal re-lands
-with the 480ms seal landing (scale 2.3, −22° to −8°) and the track resets and refills from the new milestone.
+**After a milestone tap**, the row in Done shows its new small seal landing (480ms, scale 2.3 and −22° to rest at −8°),
+delayed by the tier's hold so it lands as the slip starts to peel; until then the right end is empty. Its track refills
+from empty in the new range (600ms, starting at 200ms).
 
 ## Accessibility
 
