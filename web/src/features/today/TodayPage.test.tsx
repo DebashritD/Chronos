@@ -5,6 +5,7 @@ import type { CurrentPeriod, Habit, Streak, Task, WeekCell, WeekView } from '../
 import { jsonResponse, problemResponse, requests, stubApi, type ApiRequest } from '../../test/http'
 import { subscribeSyncToast } from '../../lib/syncToast'
 import { renderWithProviders } from '../../test/utils'
+import { resetPredictions } from './predictedStreak'
 import { TodayPage } from './TodayPage'
 
 const days = ['16', '17', '18', '19', '20', '21', '22'].map((d) => `2026-11-${d}`)
@@ -101,6 +102,11 @@ function weekWith(habitId: number, state: WeekCell['state'], only = false): Week
   return { ...week, habits: only ? habits.filter((habit) => habit.id === habitId) : habits }
 }
 
+/** The streaks fixture with one habit's current streak (and optionally its yellow run) changed. */
+function streaksWith(habitId: number, current: number, yellowRun = 0): Streak[] {
+  return streaks.map((s) => (s.habitId === habitId ? { ...s, current, yellowRun } : s))
+}
+
 describe('TodayPage', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -108,8 +114,75 @@ describe('TodayPage', () => {
   })
 
   afterEach(() => {
+    resetPredictions()
     vi.useRealTimers()
     onlineManager.setOnline(true)
+  })
+
+  it('shows each row’s earned seal and its track to the next milestone', async () => {
+    api()
+    renderWithProviders(<TodayPage />)
+
+    const read = await screen.findByRole('article', { name: 'Read' })
+    await waitFor(() => expect(read.querySelector('[data-seal]')?.getAttribute('data-seal')).toBe('7'))
+    expect(read.querySelector('[data-track]')?.getAttribute('data-track')).toBe('7-15')
+    expect(read).toHaveTextContent('Next milestone 15, 3 to go')
+
+    const stretch = screen.getByRole('article', { name: 'Stretch' })
+    expect(stretch.querySelector('[data-seal]')).toBeNull()
+    expect(stretch.querySelector('[data-track]')?.getAttribute('data-track')).toBe('0-3')
+  })
+
+  it('drops the visible TARGET label on done rows but keeps it for screen readers', async () => {
+    api()
+    renderWithProviders(<TodayPage />)
+
+    const read = await screen.findByRole('article', { name: 'Read' })
+    expect(read).toHaveTextContent('Target hit')
+    expect(within(read).queryByText('TARGET')).toBeNull()
+  })
+
+  it('shows the new streak, seal and track right after a tap, before the streaks refresh', async () => {
+    let after = false
+    api((r) => {
+      if (r.method === 'PUT') {
+        after = true
+        return jsonResponse({ periodStart: '2026-11-18', color: 'GREEN', note: null })
+      }
+      if (r.url.startsWith('/api/stats/week')) return jsonResponse(after ? weekWith(5, 'GREEN') : week)
+      if (r.url === '/api/stats/streaks') return jsonResponse(streaksWith(5, 14))
+      return undefined
+    })
+    const { user } = renderWithProviders(<TodayPage />)
+
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 14'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 15'))
+    expect(stretch.querySelector('[data-seal]')?.getAttribute('data-seal')).toBe('15')
+    expect(stretch.querySelector('[data-track]')?.getAttribute('data-track')).toBe('15-30')
+  })
+
+  it('restarts the shown streak when a Minimum past the limit restarts it', async () => {
+    let after = false
+    api((r) => {
+      if (r.method === 'PUT') {
+        after = true
+        return jsonResponse({ periodStart: '2026-11-18', color: 'YELLOW', note: null })
+      }
+      if (r.url.startsWith('/api/stats/week')) return jsonResponse(after ? weekWith(5, 'YELLOW') : week)
+      if (r.url === '/api/stats/streaks') return jsonResponse(streaksWith(5, 9, 2))
+      return undefined
+    })
+    const { user } = renderWithProviders(<TodayPage />)
+
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 9'))
+    await user.click(within(stretch).getByRole('button', { name: /^Minimum/ }))
+
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 1'))
+    expect(stretch.querySelector('[data-seal]')).toBeNull()
   })
 
   it("shows the date, today's progress and one card per habit due today", async () => {
@@ -219,7 +292,7 @@ describe('TodayPage', () => {
     )
   })
 
-  it('vibrates on a tap and stamps the row once saved', async () => {
+  it('vibrates on a tap and washes the row once saved', async () => {
     const vibrate = vi.fn(() => true)
     Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
     let after = false
@@ -237,11 +310,11 @@ describe('TodayPage', () => {
     await user.click(within(stretch).getByRole('button', { name: 'Minimum' }))
 
     expect(vibrate).toHaveBeenCalledWith(14)
-    await waitFor(() => expect(stretch.querySelector('[data-stamp]')).not.toBeNull())
+    await waitFor(() => expect(stretch).toHaveTextContent('Minimum done'))
     delete (navigator as { vibrate?: unknown }).vibrate
   })
 
-  it('collapses a habit into Done once it is on target, stamping the row', async () => {
+  it('collapses a habit into Done once it is on target', async () => {
     let after = false
     api((r) => {
       if (r.method === 'PUT') {
@@ -258,13 +331,12 @@ describe('TodayPage', () => {
 
     await waitFor(() => expect(within(stretch).queryByRole('button', { name: 'Target' })).not.toBeInTheDocument())
     expect(stretch).toHaveTextContent('Target hit')
-    expect(stretch.querySelector('[data-stamp]')).not.toBeNull()
     expect(within(stretch).getByRole('button', { name: 'Stretch' })).toHaveFocus()
     const names = screen.getAllByRole('article').map((article) => within(article).getByRole('heading').textContent)
     expect(names).toEqual(['Run', 'Piano', 'Swim', 'Read', 'Stretch'])
   })
 
-  it('collapses a habit into a stamped row under Done when Minimum is marked', async () => {
+  it('collapses a habit into a washed row under Done when Minimum is marked', async () => {
     let after = false
     api((r) => {
       if (r.method === 'PUT') {
@@ -280,7 +352,7 @@ describe('TodayPage', () => {
     await user.click(within(stretch).getByRole('button', { name: 'Minimum' }))
 
     await waitFor(() => expect(within(stretch).queryByRole('button', { name: /^Minimum$/ })).toBeNull())
-    expect(stretch.querySelector('[data-stamp]')).not.toBeNull()
+    expect(stretch).toHaveTextContent('Minimum done')
     const names = screen.getAllByRole('article').map((article) => within(article).getByRole('heading').textContent)
     expect(names.indexOf('Stretch')).toBeGreaterThan(names.indexOf('Run'))
     expect(names.slice(-2)).toEqual(['Read', 'Stretch'])
@@ -371,7 +443,7 @@ describe('TodayPage', () => {
     act(() => onlineManager.setOnline(false))
     await user.click(within(stretch).getByRole('button', { name: 'Minimum' }))
 
-    await waitFor(() => expect(stretch.querySelector('[data-stamp]')).not.toBeNull())
+    await waitFor(() => expect(stretch).toHaveTextContent('Minimum done'))
     expect(within(stretch).queryByRole('button', { name: /^Minimum$/ })).toBeNull()
     expect(requests(fetchMock).some((r) => r.method === 'PUT')).toBe(false)
 
@@ -415,7 +487,7 @@ describe('TodayPage', () => {
     await user.click(within(stretch).getByRole('button', { name: 'Missed' }))
 
     expect(await within(stretch).findByRole('status')).toHaveTextContent("That's honest. Tomorrow is a fresh start.")
-    expect(stretch.querySelector('[data-stamp]')).toBeNull()
+    expect(stretch.querySelector('[data-seal]')).toBeNull()
     expect(screen.getByRole('heading', { name: 'All marked' })).toBeInTheDocument()
   })
 
@@ -426,7 +498,7 @@ describe('TodayPage', () => {
     expect(await screen.findByRole('link', { name: 'Create your first habit' })).toHaveAttribute('href', '/habits')
   })
 
-  it('warns when a minimum uses up the limit and stamps the card', async () => {
+  it('warns when a minimum uses up the limit and washes the card', async () => {
     let stretchRun = 1
     const fetchMock = api((r) => {
       if (r.method === 'PUT') {
@@ -451,7 +523,7 @@ describe('TodayPage', () => {
     expect(dialog).toHaveTextContent("You've hit 2 minimums in a row on Stretch. Next time hit the target, or the streak starts over.")
     await user.click(within(dialog).getByRole('button', { name: 'Got it' }))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(stretch.querySelector('[data-stamp]')).not.toBeNull()
+    expect(stretch).toHaveTextContent('Minimum done')
   })
 
   it('still warns when the yellow syncs while another mark is queued behind it', async () => {

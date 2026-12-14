@@ -14,3 +14,12 @@ export function hapticMark(color: Color): void {
     // Some browsers throw outside a user gesture; feedback is best-effort.
   }
 }
+
+/** A longer buzz for reaching a streak milestone. */
+export function hapticMilestone(): void {
+  try {
+    navigator.vibrate?.([12, 50, 24, 60, 36])
+  } catch {
+    // Best-effort, as above.
+  }
+}
