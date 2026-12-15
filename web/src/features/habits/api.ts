@@ -61,3 +61,38 @@ export function useHabitAction() {
     onSuccess: invalidate,
   })
 }
+
+export type MoveDirection = 'UP' | 'DOWN'
+
+/** The list with habit {@code id} swapped with its neighbour; unchanged at either end. */
+export function swapHabit(list: Habit[], id: number, direction: MoveDirection): Habit[] {
+  const from = list.findIndex((h) => h.id === id)
+  const to = from + (direction === 'UP' ? -1 : 1)
+  if (from < 0 || to < 0 || to >= list.length) return list
+  const next = [...list]
+  ;[next[from], next[to]] = [next[to], next[from]]
+  return next
+}
+
+/** Moves a current habit one place; the list swaps at once, and taps go to the server one at a time. */
+export function useMoveHabit() {
+  const queryClient = useQueryClient()
+  const invalidate = useInvalidateHabits()
+  const profile = useProfileId()
+  const key = ['habits', profile ?? 0, 'current']
+  return useMutation({
+    mutationFn: ({ id, direction }: { id: number; direction: MoveDirection }) =>
+      api.post<void>(`/api/habits/${id}/move`, { direction }),
+    scope: { id: 'habit-order' },
+    onMutate: async ({ id, direction }) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<Habit[]>(key)
+      if (previous) queryClient.setQueryData(key, swapHabit(previous, id, direction))
+      return { previous }
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous)
+    },
+    onSettled: invalidate,
+  })
+}

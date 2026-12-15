@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ChevronLeft, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronDown, ChevronLeft, ChevronUp, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
@@ -13,7 +13,7 @@ import { MOBILE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { useProfile } from '../profile/useProfile'
 import { useStreaks } from '../stats/api'
 import { useToday } from '../stats/localToday'
-import { useHabitAction, useHabits, type HabitAction } from './api'
+import { useHabitAction, useHabits, useMoveHabit, type HabitAction, type MoveDirection } from './api'
 import { sinceText } from './upcoming'
 import { DeleteHabitSheet } from './DeleteHabitSheet'
 import { EditHabitSheet } from './EditHabitSheet'
@@ -22,9 +22,10 @@ import { PageLoading } from '../../app/PageLoading'
 
 const mutedIconButton = iconButton.replace('text-ink', 'text-muted')
 
-function IconButton({ label, title, onClick, children }: { label: string; title: string; onClick(): void; children: ReactNode }) {
+function IconButton({ label, title, onClick, disabled = false, children }: { label: string; title: string; onClick(): void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={title} onClick={onClick} className={mutedIconButton}>
+    <button type="button" aria-label={label} title={title} onClick={onClick} disabled={disabled}
+      className={`${mutedIconButton} disabled:opacity-30`}>
       {children}
     </button>
   )
@@ -45,6 +46,7 @@ export function HabitsPage() {
   const today = useToday()
   const archived = useHabits('ARCHIVED')
   const habitAction = useHabitAction()
+  const moveHabit = useMoveHabit()
   const streaks = useStreaks()
   const [creating, setCreating] = useState(false)
   const mobile = useMediaQuery(MOBILE_QUERY)
@@ -62,7 +64,12 @@ export function HabitsPage() {
     }
   }
 
-  function row(habit: Habit) {
+  function move(id: number, direction: MoveDirection): void {
+    setError(null)
+    moveHabit.mutate({ id, direction }, { onError: (err) => setError(messageFor(err)) })
+  }
+
+  function row(habit: Habit, index: number, list: Habit[]) {
     const isArchived = habit.status === 'ARCHIVED'
     const isPaused = habit.status === 'PAUSED'
     const run = streaks.data?.find((s) => s.habitId === habit.id)?.current
@@ -84,7 +91,7 @@ export function HabitsPage() {
             <Rule kind="YELLOW" term="Minimum" detail={habit.minText} faded={isArchived || isPaused} />
           </dl>
         </div>
-        <div className="flex flex-none">
+        <div className={isArchived ? 'flex flex-none' : 'grid flex-none grid-cols-3'}>
           {isArchived ? (
             <>
               <IconButton label={`Delete ${habit.name}`} title="Delete forever" onClick={() => setDeleting(habit)}>
@@ -111,6 +118,15 @@ export function HabitsPage() {
               <IconButton label={`Archive ${habit.name}`} title="Stop (archive)" onClick={() => void act(habit.id, 'archive')}>
                 <Archive size={20} strokeWidth={1.6} aria-hidden="true" />
               </IconButton>
+              <div className="col-start-3 flex flex-col">
+                <IconButton label={`Move ${habit.name} up`} title="Move up" disabled={index === 0} onClick={() => move(habit.id, 'UP')}>
+                  <ChevronUp size={20} strokeWidth={1.6} aria-hidden="true" />
+                </IconButton>
+                <IconButton label={`Move ${habit.name} down`} title="Move down" disabled={index === list.length - 1}
+                  onClick={() => move(habit.id, 'DOWN')}>
+                  <ChevronDown size={20} strokeWidth={1.6} aria-hidden="true" />
+                </IconButton>
+              </div>
             </>
           )}
         </div>

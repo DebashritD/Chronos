@@ -8,7 +8,7 @@ Let people choose the order of their habits. Today, Week, Month and Streaks all 
 
 ## Behaviour
 
-- On the Habits page, every row in the **Current** list (active and paused habits) gets two icon buttons, **Move up** and **Move down**. They sit one above the other in a narrow column at the row's left edge, so a phone row keeps its width for the name.
+- On the Habits page, every row in the **Current** list (active and paused habits) gets two icon buttons, **Move up** and **Move down**. They sit one above the other on the right, below the Archive button, so a phone row keeps its full width for the name.
   - Move up is disabled on the first row, and Move down on the last.
   - Archived rows don't get these buttons.
 - Each tap swaps the habit with the row next to it in the Current list. The Habits page list updates straight away (optimistic update). Today, Week, Month and Streaks update once the server confirms the move.
@@ -49,7 +49,7 @@ Errors:
   - `onSettled` refreshes `['habits']` and `['stats']`, which is what the existing `useInvalidateHabits` does.
   - `onError` puts the cached list back and shows the page's existing error line.
 - In `HabitsPage.tsx`, add the buttons to the `row()` of Current habits:
-  - `ChevronUp` / `ChevronDown` (lucide, size 20, strokeWidth 1.6) in the existing `IconButton`, stacked in a column at the row's left.
+  - `ChevronUp` / `ChevronDown` (lucide, size 20, strokeWidth 1.6) in the existing `IconButton`, stacked under the Archive button on the right.
   - Labels "Move {name} up" / "Move {name} down".
   - Disabled at the ends.
 - Offline: the move waits like the other Habits page actions (TanStack pauses it), and the optimistic swap shows straight away. It isn't added to the mark/task sync queue.
