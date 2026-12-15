@@ -107,7 +107,7 @@ export function TodayHero({ panels }: { panels: HeroPanel[] }) {
       onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
       onFocus={(e) => { if (focusVisible(e.target)) setHeld(true) }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false) }}>
-      <div ref={trackRef} aria-live="off" onScroll={onScroll}
+      <div ref={trackRef} aria-live="off" data-no-tab-swipe="" onScroll={onScroll}
         className="flex snap-x snap-mandatory scroll-px-5 gap-2.5 overflow-x-auto px-5 [scrollbar-width:none] md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden">
         {panels.map((panel, i) => (
           <div key={panel.kind} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${panels.length}: ${KICKERS[panel.kind]}`}
@@ -158,11 +158,11 @@ function Body({ kicker, kickerClass, headline, headlineClass = 'text-ink', line,
   return (
     <div className="flex h-full flex-col px-3.5 pt-[11px] pb-2.5">
       <p className={`text-[9.5px] font-semibold tracking-[0.18em] uppercase ${kickerClass}`}>{kicker}</p>
-      <h2 className={`mt-[3px] max-w-[74%] truncate font-display text-[20px] leading-[1.04] font-semibold tracking-[-0.03em] ${headlineClass}`}>
+      <h2 className={`mt-px max-w-[74%] truncate font-display text-[17px] leading-[1.25] font-semibold tracking-[-0.03em] ${headlineClass}`}>
         {headline}
       </h2>
-      <p className={`mt-0.5 max-w-[74%] truncate text-[13px] ${lineClass}`}>{line}</p>
-      <div className="mt-auto">{children}</div>
+      <p className={`max-w-[74%] truncate text-[13px] leading-[1.35] ${lineClass}`}>{line}</p>
+      <div className="mt-auto *:mt-0">{children}</div>
     </div>
   )
 }

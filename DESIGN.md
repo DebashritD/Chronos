@@ -215,7 +215,7 @@ The same pad read under a lamp: warm charcoal paper, not black, and cream ink. O
 ### Hierarchy
 - **Display** (Bricolage 700, 54–78 px, line-height 0.85–1, −0.04em): today's date numeral (78 px), the large % Target figure (54 px), the account stepper value (40 px).
 - **Headline** (Bricolage 600, 29–38 px, line-height ~1.05, −0.03em): page titles ("Habits", "No red this week", the month name, the username), the sign-in headline.
-- **Title** (Bricolage 600, 15–26 px, tight, −0.03em): habit names (20 px on Today, 16–19 px in grids and lists), the Today hero headline (20 px), sheet titles (26 px), week and month navigation; streak numbers in 700.
+- **Title** (Bricolage 600, 15–26 px, tight, −0.03em): habit names (20 px on Today, 16–19 px in grids and lists), the Today hero headline (17 px), sheet titles (26 px), week and month navigation; streak numbers in 700.
 - **Body** (Hanken Grotesk 400–600, 14–16 px): sentences, notes, buttons (15 px, 600 for ink buttons), choice buttons (14 px, 500). Inputs are 16 px.
 - **Meta** (Geist Mono 400–500, 11–13 px): streak lines, frequencies, countdowns, counts, legends and stamps (13 px, 0.14em, capitals).
 - **Label / eyebrow** (Hanken Grotesk 600, 10–11 px, uppercase, 0.14–0.22em): used both above a page title ("Your pad", "Progress", "Account", Today's weekday) and as the heading of a ruled section ("Streaks", "Daily score", "Timezone"), in accent; weekday letters over grid columns, in muted.
@@ -309,7 +309,7 @@ Under the Today header there is a row of 96 px panels, 10 px apart, radius 10 px
 - **Today** (paper with a `rule-2` border) shows the day summary's headline and line, a 5 px segment per habit, and a ring of green, yellow and red arcs around "marked/total".
 - **Tasks** (paper with a `rule-2` border) links to Tasks. It shows how many are left and the task that has waited longest, round dots that match the task checkboxes, and a green "done/total" ring.
 
-Kickers are 9.5 px, 600 weight, uppercase. Headlines are Bricolage 600 at 20 px and lines are 13 px, each on one line and cut off with an ellipsis. The hero advances every 6 s and loops; the active dot widens to 26 px and fills with ink over that time. A swipe or a dot tap pauses it for 12 s. Hover, keyboard focus or a hidden tab holds it. Reduced motion stops it.
+Kickers are 9.5 px, 600 weight, uppercase. Headlines are Bricolage 600 at 17 px (line height 1.25, so descenders aren't clipped) and lines are 13 px, each on one line and cut off with an ellipsis. The hero advances every 6 s and loops; the active dot widens to 26 px and fills with ink over that time. A swipe or a dot tap pauses it for 12 s, and swiping on it never switches tabs. Hover, keyboard focus or a hidden tab holds it. Reduced motion stops it.
 
 ### Starting soon
 When an active habit's start date is still ahead, Today ends with a "Starting soon" section after Done. It is derived on the device from the saved habits list, so it works offline. The heading is styled like the Done heading (11px, 600, 0.22em, uppercase, muted) with the same 24px above and 10px below. Each habit gets one ruled row, soonest first: the name in Bricolage 17px ink, and on the right the start in mono 12px muted, "tomorrow" or "Mon 21 Dec". Rows are not interactive. When every habit is upcoming, Today shows only the header, the hero's Tasks panel if there are tasks, and this section: no habit panels, no empty state, no Speak button.

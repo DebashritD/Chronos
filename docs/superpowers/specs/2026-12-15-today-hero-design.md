@@ -13,7 +13,7 @@ Mockup: `.superpowers/mockups/today-hero-carousel.html` (gitignored), compact wa
 Each panel is 96px tall, `rounded-[10px]`, with padding `11px 14px 10px`. Contents:
 
 - A kicker: 9.5px, semibold, tracking `0.18em`, uppercase.
-- A headline: display face, 20px, semibold, one line, ellipsis.
+- A headline: display face, 17px, line height 1.25, semibold, one line, ellipsis.
 - A line: 13px, one line, ellipsis.
 - A footer graphic along the bottom.
 - A 58px badge on the right, vertically centred. Text stops at 74% of the width so it never runs under the badge.

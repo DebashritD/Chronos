@@ -83,6 +83,13 @@ describe('ignoreStart', () => {
     row.append(inner)
     expect(ignoreStart(inner, 200, 400)).toBe(true)
   })
+  test('leaves touches on a horizontal scroller (the Today hero) to the scroller', () => {
+    const track = document.createElement('div')
+    track.setAttribute('data-no-tab-swipe', '')
+    const panel = document.createElement('h2')
+    track.append(panel)
+    expect(ignoreStart(panel, 200, 400)).toBe(true)
+  })
 })
 
 describe('velocityOf', () => {

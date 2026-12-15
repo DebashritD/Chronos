@@ -40,7 +40,8 @@ export function pullDistance(dy: number): number {
   return Math.min(Math.max(dy, 0) * PULL_RATIO, PULL_MAX)
 }
 
-const CONTROLS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-row-swipe]'
+/** Touches starting here are left alone: form fields, swipeable rows, and horizontal scrollers like the Today hero. */
+const CONTROLS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-row-swipe], [data-no-tab-swipe]'
 
 export function startsOnControl(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(CONTROLS) !== null
