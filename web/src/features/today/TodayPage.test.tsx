@@ -744,6 +744,36 @@ describe('TodayPage', () => {
     expect(document.querySelector('[data-slip="5"] [data-seal]')).toBeNull()
   })
 
+  it('throws confetti from a tier-30 seal', async () => {
+    const { user } = markStretch(29)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 29'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+
+    expect(document.querySelector('[data-slip="5"] [data-seal="30"]')).not.toBeNull()
+    expect(document.querySelectorAll('[data-slip="5"] .confetti').length).toBeGreaterThan(0)
+  })
+
+  it('throws no confetti from a tier-7 seal', async () => {
+    const { user } = markStretch(6)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 6'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+
+    expect(document.querySelector('[data-slip="5"] [data-seal="7"]')).not.toBeNull()
+    expect(document.querySelector('[data-slip="5"] .confetti')).toBeNull()
+  })
+
+  it('removes the slip on the timeout backstop when animationend never fires', async () => {
+    const { user } = markStretch(4)
+    const stretch = await screen.findByRole('article', { name: 'Stretch' })
+    await waitFor(() => expect(stretch).toHaveTextContent('Current streak 4'))
+    await user.click(within(stretch).getByRole('button', { name: 'Target' }))
+    expect(document.querySelector('[data-slip="5"]')).not.toBeNull()
+
+    await waitFor(() => expect(document.querySelector('[data-slip="5"]')).toBeNull(), { timeout: 2000 })
+  })
+
   it('draws no slip for a mark made in the picker', async () => {
     const { user } = markStretch(6)
     const stretch = await screen.findByRole('article', { name: 'Stretch' })

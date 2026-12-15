@@ -312,3 +312,9 @@ body {
     overscroll-behavior-y: contain;
   }
 }
+
+/* Dark paper hides the pale bits; unlayered so these beat the bg-* utilities. */
+:root[data-theme='dark'] .confetti.bg-wash-green { background-color: var(--color-cell-green); }
+:root[data-theme='dark'] .confetti.bg-wash-yellow { background-color: var(--color-yellow-ink); }
+:root[data-theme='dark'] .confetti.bg-binding { background-color: var(--color-muted); }
+:root[data-theme='dark'] .confetti.bg-paper-2 { background-color: var(--color-ink); }

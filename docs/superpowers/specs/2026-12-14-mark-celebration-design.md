@@ -84,8 +84,8 @@ Every Today habit row, open or done, carries its streak's progress. `lastMilesto
   Geist Mono 10px `faint` with 6px gaps. The bar is 62% of the row's text column, 4px tall, rounded, on `rule`, filled
   with `cell-green` to `(streak − last) / (next − last)`. On a done wash the bar's ground and numbers are the wash ink at
   16% and 60%, and Minimum rows fill with `yellow-ink`. The fill animates its width over 600ms
-  (`cubic-bezier(0.3, 0.7, 0.2, 1)`, starting at 200ms) when the value changes. The track is `aria-hidden`; the streak
-  line gets `sr-only` text " · 1 to 15".
+  (`cubic-bezier(0.3, 0.7, 0.2, 1)`, starting at 200ms) when the value changes. The track is `aria-hidden`; a separate
+  `sr-only` line reads "Next milestone 15, 3 to go".
 - Rows grow by about 10px. Week, Month, Progress and the cell picker are unchanged.
 
 **The streak shown right after a mark.** The streaks query refreshes only after the server sync, so the row would show
@@ -108,14 +108,14 @@ from empty in the new range (600ms, starting at 200ms).
 
 ## Structure
 
-- `milestone.ts`: `milestoneFor`, `lastMilestone`, `nextMilestone`, and `predictMilestone({ cellState, color, streak, yellowResets, trusted, shown })`,
-  which returns `{ tier, streak } | null`.
-- `HabitCard`: on a Today tap, calls `onMarked({ habitId, rect, color, milestone })` with the article's
+- `milestone.ts`: `milestoneFor`, `lastMilestone`, `nextMilestone`, and `predictStreak({ cellState, color, streak, yellowResets, trusted })`,
+  which returns the streak right after the tap, or `null` when it can't be known. `HabitCard` then derives the tier with `milestoneFor`.
+- `HabitCard`: on a Today tap, calls `onMarked({ habitId, name, color, rect, streak, streakLine, unit, milestone })` with the article's
   `getBoundingClientRect()` taken before the save.
-- `TearSlips.tsx` (new): a fixed overlay owned by `TodayPage`. It renders one slip per tap, positioned from its rect, and
-  removes each slip when its peel ends. `Seal.tsx` (new) is the SVG seal in two variants: `slip` (with the ring text)
+- `TearSlips.tsx` (new): an overlay owned by `TodayPage`, positioned inside the habit list's `relative` wrapper (not fixed to the screen). It renders one slip per tap, placed from its rect relative to that wrapper, and
+  removes each slip when its peel ends (with a timeout backstop of hold + 520ms + 300ms). `Seal.tsx` (new) is the SVG seal in two variants: `slip` (with the ring text)
   and `row` (number only). `StreakTrack.tsx` (new) is the progress track.
-- `predictedStreak.ts` (new): the in-memory map of predicted streaks with `useShownStreak(habitId, periodStart, server)`.
+- `predictedStreak.ts` (new): the in-memory map of predicted streaks with `usePredictedStreak(habitId, periodStart, server, done)`.
 - `TodayPage`: keeps the slips state, runs the one-shot FLIP after the tap's render (`useLayoutEffect` with the row
   rects recorded before the change), and owns the live region.
 - CSS in `index.css`: `slip`, `slip-peel`, `seal-land`, and a reduced-motion override.
@@ -124,11 +124,11 @@ from empty in the new range (600ms, starting at 200ms).
 ## Tests
 
 - `milestone.test.ts`: tiers (2 → null, 3, 7, 15, 30, 45 → null, 60 and 90 → 30), and each skip rule in
-  `predictMilestone`.
+  `predictStreak`.
 - `TodayPage` tests: a Target tap on an unmarked row with streak 6 renders a slip with a 7 seal and announces it;
   streak 5 renders a slip with no seal; a Minimum at the yellow limit shows no seal; marking from the picker renders no
   slip; with reduced motion there is no slip and the row's seal shows the new milestone.
-- `HabitCard` tests: streak 9 shows a 7 seal and a 7 → 15 track; streak 2 shows no seal and 0 → 3; a done row has no
+- `HabitCard` behaviour is tested in `TodayPage.test.tsx`: streak 9 shows a 7 seal and a 7 → 15 track; streak 2 shows no seal and 0 → 3; a done row has no
   visible TARGET label but keeps it for screen readers; after a Target tap with streak 14 the row shows 15 before the
   streaks query refreshes.
 - `milestone.test.ts` also covers `lastMilestone` and `nextMilestone` (0 → 0/3, 7 → 7/15, 29 → 15/30, 30 → 30/60).

@@ -68,7 +68,7 @@ function TearSlip({ slip, onDone }: { slip: Slip; onDone(): void }) {
     <div data-slip={slip.habitId} aria-hidden="true"
       onAnimationEnd={(event) => { if (event.animationName === 'slip-peel') onDone() }}
       style={{ top: slip.top, left: slip.left, right: slip.right, height: slip.rect.height, '--hold': `${hold}ms` } as CSSProperties}
-      className={`slip absolute -mx-5 flex items-center gap-4 px-5 py-2.5 md:-mx-3 md:rounded-[6px] md:px-3 ${green ? 'bg-wash-green' : 'bg-wash-yellow'}`}>
+      className={`slip absolute -mx-5 flex items-start gap-4 px-5 py-2.5 md:-mx-3 md:rounded-[6px] md:px-3 ${green ? 'bg-wash-green' : 'bg-wash-yellow'}`}>
       <div className="slip-dip min-w-0 flex-1">
         <p className="font-display text-[20px] leading-tight break-words text-ink">{slip.name}</p>
         {slip.streakLine && <p className="mt-0.5 font-mono text-[12px] text-ink/75">{slip.streakLine}</p>}
@@ -79,7 +79,7 @@ function TearSlip({ slip, onDone }: { slip: Slip; onDone(): void }) {
           <Seal variant="slip" n={slip.streak} unit={slip.unit} className="size-full" />
         </span>
       ) : (
-        <span className={`relative flex-none ${green ? 'slip-thud' : 'animate-stamp'}`}>
+        <span className={`relative flex-none self-center ${green ? 'slip-thud' : 'animate-stamp'}`}>
           <Stamp color={slip.color} pressed={false} onDone={() => {}} />
         </span>
       )}
