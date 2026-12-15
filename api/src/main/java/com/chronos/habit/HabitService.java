@@ -123,6 +123,21 @@ public class HabitService {
         return requireOwned(userId, next);
     }
 
+    /** Swaps a current habit with its neighbour in the profile's order; at either end nothing changes. */
+    @Transactional
+    public void move(long userId, long habitId, MoveHabitRequest.Direction direction) {
+        Habit habit = requireOwned(userId, habitId);
+        if (habit.archived()) {
+            throw invalidState(habit);
+        }
+        habits.renumber(habit.profileId());
+        List<Long> ids = habits.idsInOrder(habit.profileId(), EnumSet.of(HabitStatus.ACTIVE, HabitStatus.PAUSED));
+        int neighbour = ids.indexOf(habitId) + (direction == MoveHabitRequest.Direction.UP ? -1 : 1);
+        if (neighbour >= 0 && neighbour < ids.size()) {
+            habits.swapPositions(habitId, ids.get(neighbour));
+        }
+    }
+
     /** Only an archived habit can be deleted, so it always takes two deliberate steps. */
     @Transactional
     public void delete(long userId, long habitId) {

@@ -265,6 +265,70 @@ class HabitIntegrationTest extends IntegrationTest {
         return post("/api/habits/{id}/reschedule", id).with(as(bob)).with(xsrf()).contentType(MediaType.APPLICATION_JSON).content(json);
     }
 
+    @Test
+    void movingAHabitReordersEveryList() throws Exception {
+        long read = insertHabit(bob, "Read", "DAILY", null, TODAY);
+        long run = insertHabit(bob, "Run", "DAILY", null, TODAY);
+        long yoga = insertHabit(bob, "Yoga", "DAILY", null, TODAY);
+
+        mvc.perform(move(read, "DOWN")).andExpect(status().isNoContent());
+        mvc.perform(move(yoga, "UP")).andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/habits").with(as(bob)))
+                .andExpect(jsonPath("$[0].id").value(run))
+                .andExpect(jsonPath("$[1].id").value(yoga))
+                .andExpect(jsonPath("$[2].id").value(read));
+        mvc.perform(get("/api/stats/week").with(as(bob)))
+                .andExpect(jsonPath("$.habits[0].name").value("Run"))
+                .andExpect(jsonPath("$.habits[2].name").value("Read"));
+    }
+
+    @Test
+    void aMoveSkipsArchivedHabitsAndStopsAtTheEnds() throws Exception {
+        long read = insertHabit(bob, "Read", "DAILY", null, TODAY);
+        long old = insertHabit(bob, "Old", "DAILY", null, TODAY);
+        long run = insertHabit(bob, "Run", "DAILY", null, TODAY);
+        setStatus(old, "ARCHIVED");
+
+        mvc.perform(move(read, "UP")).andExpect(status().isNoContent());
+        mvc.perform(move(run, "DOWN")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/habits").with(as(bob)))
+                .andExpect(jsonPath("$[0].id").value(read))
+                .andExpect(jsonPath("$[1].id").value(run));
+
+        mvc.perform(move(read, "DOWN")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/habits").with(as(bob)))
+                .andExpect(jsonPath("$[0].id").value(run))
+                .andExpect(jsonPath("$[1].id").value(read));
+
+        mvc.perform(move(old, "UP")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVALID_STATE"));
+        long hers = insertHabit(createUser("alice"), "Hers", "DAILY", null, TODAY);
+        mvc.perform(move(hers, "UP")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/habits/{id}/move", read).with(as(bob)).with(xsrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aRescheduledHabitKeepsItsPlace() throws Exception {
+        long read = insertHabit(bob, "Read", "DAILY", null, TODAY);
+        insertHabit(bob, "Run", "DAILY", null, TODAY);
+        mvc.perform(move(read, "DOWN")).andExpect(status().isNoContent());
+        insertHabit(bob, "Yoga", "DAILY", null, TODAY);
+
+        mvc.perform(reschedule(read, "{\"frequency\": \"WEEKLY\"}")).andExpect(status().isOk());
+
+        mvc.perform(get("/api/habits").with(as(bob)))
+                .andExpect(jsonPath("$[0].name").value("Run"))
+                .andExpect(jsonPath("$[1].name").value("Read"))
+                .andExpect(jsonPath("$[2].name").value("Yoga"));
+    }
+
+    private MockHttpServletRequestBuilder move(long id, String direction) {
+        return post("/api/habits/{id}/move", id).with(as(bob)).with(xsrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"direction\": \"" + direction + "\"}");
+    }
+
     private MockHttpServletRequestBuilder create(String json) {
         return post("/api/habits").with(as(bob)).with(xsrf()).contentType(MediaType.APPLICATION_JSON).content(json);
     }

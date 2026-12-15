@@ -8,7 +8,7 @@ Let people choose the order of their habits. Today, Week, Month and Streaks all 
 
 ## Behaviour
 
-- On the Habits page, every row in the **Current** list (active and paused habits) gets two icon buttons, **Move up** and **Move down**, placed before the Edit, Pause and Archive buttons.
+- On the Habits page, every row in the **Current** list (active and paused habits) gets two icon buttons, **Move up** and **Move down**. They sit one above the other in a narrow column at the row's left edge, so a phone row keeps its width for the name.
   - Move up is disabled on the first row, and Move down on the last.
   - Archived rows don't get these buttons.
 - Each tap swaps the habit with the row next to it in the Current list. The Habits page list updates straight away (optimistic update). Today, Week, Month and Streaks update once the server confirms the move.
@@ -18,6 +18,7 @@ Let people choose the order of their habits. Today, Week, Month and Streaks all 
 - A new habit goes to the bottom.
 - An unarchived habit returns to the place it held before it was archived, relative to the others.
 - Existing users see no change until their first move, because the order falls back to creation order.
+- A rescheduled habit takes over the old habit's position (`insertSuccessor` copies it), so it stays in the same place.
 
 ## Data
 
@@ -37,7 +38,7 @@ It runs in one transaction:
 
 Errors:
 - 404 if the habit isn't the caller's (`requireOwned`).
-- 400 if the habit is archived.
+- 409 `INVALID_STATE` if the habit is archived, the same as other invalid lifecycle actions.
 - At the top or bottom, the move does nothing and still returns 204, so double taps are harmless.
 
 ## Web
@@ -48,7 +49,7 @@ Errors:
   - `onSettled` refreshes `['habits']` and `['stats']`, which is what the existing `useInvalidateHabits` does.
   - `onError` puts the cached list back and shows the page's existing error line.
 - In `HabitsPage.tsx`, add the buttons to the `row()` of Current habits:
-  - `ChevronUp` / `ChevronDown` (lucide, size 20, strokeWidth 1.6) in the existing `IconButton`.
+  - `ChevronUp` / `ChevronDown` (lucide, size 20, strokeWidth 1.6) in the existing `IconButton`, stacked in a column at the row's left.
   - Labels "Move {name} up" / "Move {name} down".
   - Disabled at the ends.
 - Offline: the move waits like the other Habits page actions (TanStack pauses it), and the optimistic swap shows straight away. It isn't added to the mark/task sync queue.
@@ -60,7 +61,7 @@ Errors:
   - Moving down swaps two habits; `GET /api/habits` and the week stats come back in the new order.
   - A move skips an archived neighbour.
   - Moves at the top or bottom don't change anything.
-  - An archived habit gives 400.
+  - An archived habit gives 409.
   - Someone else's habit gives 404.
 - Web:
   - `HabitsPage.test.tsx`: the buttons are present on Current rows and not on archived rows; they are disabled at the ends; tapping Move down calls the endpoint and the list reorders.

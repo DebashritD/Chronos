@@ -13,6 +13,9 @@ import java.util.Optional;
 @Repository
 public class HabitRepository {
 
+    /** The person's chosen order; habits never moved fall back to creation order. */
+    private static final String ORDER = "ORDER BY position NULLS LAST, id";
+
     private final JdbcClient jdbc;
 
     public HabitRepository(JdbcClient jdbc) {
@@ -43,12 +46,12 @@ public class HabitRepository {
     public long insertSuccessor(Habit old, Frequency frequency, Integer intervalDays, LocalDate startDate, int carriedRun, int carriedYellows) {
         return jdbc.sql("""
                         INSERT INTO habit (user_id, profile_id, name, min_text, target_text, frequency, interval_days, start_date,
-                                           yellow_cap, carried_run, carried_yellows)
+                                           yellow_cap, carried_run, carried_yellows, position)
                         VALUES (:userId, :profileId, :name, :minText, :targetText, :frequency, :intervalDays, :startDate,
-                                :yellowCap, :carriedRun, :carriedYellows)
+                                :yellowCap, :carriedRun, :carriedYellows, (SELECT position FROM habit WHERE id = :oldId))
                         RETURNING id
                         """)
-                .param("userId", old.userId()).param("profileId", old.profileId())
+                .param("userId", old.userId()).param("profileId", old.profileId()).param("oldId", old.id())
                 .param("name", old.name()).param("minText", old.minText()).param("targetText", old.targetText())
                 .param("frequency", frequency.name()).param("intervalDays", intervalDays).param("startDate", startDate)
                 .param("yellowCap", old.yellowCap()).param("carriedRun", carriedRun).param("carriedYellows", carriedYellows)
@@ -80,11 +83,41 @@ public class HabitRepository {
     }
 
     public List<Habit> findByProfile(long profileId, Collection<HabitStatus> statuses) {
-        return jdbc.sql("SELECT * FROM habit WHERE profile_id = :profileId AND status IN (:statuses) ORDER BY id")
+        return jdbc.sql("SELECT * FROM habit WHERE profile_id = :profileId AND status IN (:statuses) " + ORDER)
                 .param("profileId", profileId)
                 .param("statuses", statuses.stream().map(Enum::name).toList())
                 .query(Habit.class)
                 .list();
+    }
+
+    /** Gives every habit in the profile (archived too) a position 1..n in its current order. */
+    public void renumber(long profileId) {
+        jdbc.sql("""
+                        UPDATE habit h SET position = r.n
+                        FROM (SELECT id, row_number() OVER (%s) AS n FROM habit WHERE profile_id = :profileId) r
+                        WHERE h.id = r.id
+                        """.formatted(ORDER))
+                .param("profileId", profileId)
+                .update();
+    }
+
+    public List<Long> idsInOrder(long profileId, Collection<HabitStatus> statuses) {
+        return jdbc.sql("SELECT id FROM habit WHERE profile_id = :profileId AND status IN (:statuses) " + ORDER)
+                .param("profileId", profileId)
+                .param("statuses", statuses.stream().map(Enum::name).toList())
+                .query(Long.class)
+                .list();
+    }
+
+    public void swapPositions(long a, long b) {
+        jdbc.sql("""
+                        UPDATE habit h SET position = o.position
+                        FROM habit o
+                        WHERE (h.id = :a AND o.id = :b) OR (h.id = :b AND o.id = :a)
+                        """)
+                .param("a", a)
+                .param("b", b)
+                .update();
     }
 
     public void updateTexts(long habitId, String name, String minText, String targetText) {

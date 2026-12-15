@@ -70,6 +70,13 @@ public class HabitController {
         return HabitResponse.from(habits.reschedule(principal.id(), id, body));
     }
 
+    @PostMapping("/{id}/move")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void move(@AuthenticationPrincipal AppUserPrincipal principal, @PathVariable long id,
+                     @Valid @RequestBody MoveHabitRequest body) {
+        habits.move(principal.id(), id, body.direction());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal AppUserPrincipal principal, @PathVariable long id) {
