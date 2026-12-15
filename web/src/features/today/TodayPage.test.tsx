@@ -213,7 +213,7 @@ describe('TodayPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
     expect(screen.getByText('Wednesday, 18 Nov')).toBeInTheDocument()
-    const progress = screen.getByRole('region', { name: "Today's progress" })
+    const progress = screen.getByRole('group', { name: /: Today$/ })
     expect(within(progress).getByRole('heading', { name: 'Good start' })).toBeInTheDocument()
     expect(within(progress).getByText('1 of 5 marked. 4 to go.')).toBeInTheDocument()
     // The countdown lives in the (aria-hidden) header and is repeated for screen readers.
@@ -638,7 +638,19 @@ describe('TodayPage', () => {
     expect(chip(read)).toBeNull()
   })
 
-  it('links to Tasks with the count of open tasks for today', async () => {
+  it('leads the hero with a comeback, then the streak to push and the day', async () => {
+    api()
+    renderWithProviders(<TodayPage />)
+
+    const hero = await screen.findByRole('region', { name: 'Today at a glance' })
+    expect(within(hero).getAllByRole('group').map((g) => g.getAttribute('aria-label')))
+      .toEqual(['1 of 3: Comeback', '2 of 3: Streak', '3 of 3: Today'])
+    expect(within(hero).getByRole('heading', { name: 'Start Run again' })).toBeInTheDocument()
+    expect(within(hero).getByRole('heading', { name: 'Piano: 3 seal today' })).toBeInTheDocument()
+    expect(within(hero).getByRole('button', { name: 'Show Comeback' })).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('shows a Tasks panel linking to Tasks with the count of open tasks for today', async () => {
     const tasks: Task[] = [
       { id: 'a', text: 'Call the plumber', scheduledOn: '2026-11-18', doneOn: null, createdAt: '2026-11-18T05:00:00Z' },
       { id: 'b', text: 'Sort old photos', scheduledOn: null, doneOn: null, createdAt: '2026-11-12T05:00:00Z' },
@@ -646,16 +658,16 @@ describe('TodayPage', () => {
     api((r) => (r.url === '/api/tasks' ? jsonResponse(tasks) : undefined))
     renderWithProviders(<TodayPage />)
 
-    expect(await screen.findByRole('link', { name: /1 task left today/ })).toHaveAttribute('href', '/tasks')
+    expect(await screen.findByRole('link', { name: /1 left today.*Next: Call the plumber/ })).toHaveAttribute('href', '/tasks')
   })
 
-  it('has no tasks line with no open tasks', async () => {
+  it('has no Tasks panel with no tasks today', async () => {
     const fetchMock = api()
     renderWithProviders(<TodayPage />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
     await waitFor(() => expect(requests(fetchMock)).toContainEqual(expect.objectContaining({ url: '/api/tasks' })))
-    expect(screen.queryByText(/left today/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /: Tasks$/ })).not.toBeInTheDocument()
   })
 
   it('lists habits starting soon after the rest', async () => {

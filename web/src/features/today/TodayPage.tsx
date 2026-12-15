@@ -16,7 +16,7 @@ import { upcomingHabits } from '../habits/upcoming'
 import { WeekTiles } from '../progress/WeekTiles'
 import { useStreaks, useWeek } from '../stats/api'
 import { useTasks } from '../tasks/api'
-import { openTodayCount, useTaskToday } from '../tasks/taskDates'
+import { useTaskToday } from '../tasks/taskDates'
 import { StreakList } from '../stats/StreakList'
 import { HabitCard } from './HabitCard'
 import { PEEL_MS, PLAIN_HOLD, SEAL_HOLD } from './milestone'
@@ -25,21 +25,11 @@ import { localTodayWeek } from './localTodayWeek'
 import { SpeakButton } from '../voice/SpeakButton'
 import { todayItems, type TodayItem } from './todayItems'
 import { UpcomingList } from './UpcomingList'
-import { TodaySummary } from './TodaySummaryView'
+import { TodayHero } from './hero/TodayHero'
+import { comebackPanel, streakPanel, tasksPanel, todayPanel, type HeroPanel } from './hero/heroPanels'
+import { shownStreak } from './predictedStreak'
 import { todaySummary } from './todaySummary'
 import { PageLoading } from '../../app/PageLoading'
-
-function TasksLine() {
-  const tasks = useTasks()
-  const count = openTodayCount(tasks.data, useTaskToday())
-  if (count === 0) return null
-  return (
-    <Link to="/tasks" className="mt-3 flex min-h-11 items-center justify-between border-b border-rule-2 text-[15px] text-ink">
-      <span><b className="font-semibold">{count} {count === 1 ? 'task' : 'tasks'}</b> left today</span>
-      <span className="font-mono text-[13px] font-medium">Tasks →</span>
-    </Link>
-  )
-}
 
 /** Home: today's habits from the current week view, plus (desktop) the week grid and streaks. */
 export function TodayPage() {
@@ -48,6 +38,8 @@ export function TodayPage() {
   const habits = useHabits()
   const { me } = useSession()
   const now = useNow()
+  const tasks = useTasks()
+  const taskToday = useTaskToday()
   const [picked, setPicked] = useState<TodayItem | null>(null)
   const queryClient = useQueryClient()
   const invalidatedAt = useRef<number | null>(null)
@@ -134,6 +126,10 @@ export function TodayPage() {
   const isDone = (item: TodayItem) => item.cell.state === 'GREEN' || item.cell.state === 'YELLOW'
   const ordered = [...items.filter((item) => !isDone(item)), ...items.filter(isDone)]
   const firstDone = ordered.findIndex(isDone)
+  const comeback = comebackPanel(items, streakFor)
+  const shown = (item: TodayItem) => shownStreak(item.habit.id, item.cell.periodStart ?? item.cell.date, streakFor(item.habit.id)?.current, isDone(item))
+  const panels = [comeback, streakPanel(items, streakFor, shown, comeback?.habitId ?? null), todayPanel(items, summary),
+    tasksPanel(tasks.data, taskToday)].filter((panel): panel is HeroPanel => panel !== null)
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
@@ -158,7 +154,7 @@ export function TodayPage() {
           </div>
         </header>
         <SyncStatus />
-        <TasksLine />
+        <TodayHero panels={panels} />
         {allUpcoming ? null : data.habits.length === 0 ? (
           <EmptyState title="Start your first chain"
             action={<Link to="/habits" className={inkButton}>Create your first habit</Link>}>
@@ -166,7 +162,6 @@ export function TodayPage() {
           </EmptyState>
         ) : (
           <>
-            <TodaySummary summary={summary} />
             <div ref={listRef} className="relative">
               <div className="flex flex-col *:last:border-b-0">
                 {/* One flat keyed list, so a card that moves into Done keeps its state. */}
