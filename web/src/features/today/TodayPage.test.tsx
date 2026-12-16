@@ -347,13 +347,19 @@ describe('TodayPage', () => {
       return undefined
     })
     const { user } = renderWithProviders(<TodayPage />)
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
 
     const stretch = await screen.findByRole('article', { name: 'Stretch' })
     await user.click(within(stretch).getByRole('button', { name: 'Target' }))
 
     await waitFor(() => expect(within(stretch).queryByRole('button', { name: 'Target' })).not.toBeInTheDocument())
     expect(stretch).toHaveTextContent('Target hit')
-    expect(within(stretch).getByRole('button', { name: 'Stretch' })).toHaveFocus()
+    const row = within(stretch).getByRole('button', { name: 'Stretch' })
+    expect(row).toHaveFocus()
+    // The row sinks under Done; following it with focus would scroll the page away from the animation.
+    expect(focus.mock.contexts.filter((el) => el === row).length).toBeGreaterThan(0)
+    expect(focus.mock.calls.filter((_, i) => focus.mock.contexts[i] === row).every(([opts]) => opts?.preventScroll === true)).toBe(true)
+    focus.mockRestore()
     const names = screen.getAllByRole('article').map((article) => within(article).getByRole('heading').textContent)
     expect(names).toEqual(['Run', 'Piano', 'Swim', 'Read', 'Stretch'])
   })

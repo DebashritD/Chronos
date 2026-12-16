@@ -84,7 +84,8 @@ export function HabitCard({ habit, cell, streak, now, yellowLimit, onOpen, onMar
     if (!collapsedJustNow) return
     const active = document.activeElement
     if (active === null || active === document.body || articleRef.current?.contains(active)) {
-      rowButtonRef.current?.focus()
+      // The row sinks under Done; preventScroll keeps the page (and the mark animation) where the user tapped.
+      rowButtonRef.current?.focus({ preventScroll: true })
     }
   }, [collapsedJustNow])
 
