@@ -56,13 +56,13 @@ describe('MonthPanel', () => {
     expect(overview.querySelectorAll('[data-blank]')).toHaveLength(6)
   })
 
-  it('shows the distribution and per-habit heatmaps', async () => {
+  it('shows per-habit heatmaps, without a headline or distribution', async () => {
     api()
     renderWithProviders(<MonthPanel toggle={null} />, { route: '/progress?view=month' })
 
-    const distribution = await screen.findByRole('region', { name: 'Distribution' })
-    expect(within(distribution).getByRole('listitem', { name: 'Target 2' })).toBeInTheDocument()
-    const read = screen.getByRole('region', { name: 'Read' })
+    const read = await screen.findByRole('region', { name: 'Read' })
+    expect(screen.queryByRole('region', { name: 'Distribution' })).not.toBeInTheDocument()
+    expect(screen.queryByText('November', { selector: 'p' })).not.toBeInTheDocument()
     expect(read).toHaveTextContent('50% target')
     expect(within(read).getByRole('img', { name: 'Read, Sun 1 Nov, Target hit' }).querySelector('[data-mark="GREEN"]')).not.toBeNull()
     expect(within(read).getByRole('img', { name: 'Read, Mon 2 Nov, Missed' }).querySelector('[data-mark="RED"]')).not.toBeNull()

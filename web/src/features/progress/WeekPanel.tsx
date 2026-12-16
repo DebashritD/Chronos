@@ -4,12 +4,11 @@ import { Link, useSearchParams } from 'react-router'
 import type { WeekCell, WeekHabit } from '../../api/types'
 import { addDays, formatWeekRange } from '../../lib/dates'
 import { EmptyState } from '../../app/EmptyState'
-import { inkButton, iconButton, pageTitle, textButton } from '../../lib/ui'
+import { inkButton, iconButton, textButton } from '../../lib/ui'
 import { useNow } from '../../lib/useNow'
 import { atYellowLimit } from '../../lib/yellowLimit'
 import { CellPicker } from '../checkin/CellPicker'
 import { useStreaks, useWeek } from '../stats/api'
-import { DistributionBar } from '../stats/DistributionBar'
 import { StreakList } from '../stats/StreakList'
 import { WeekTiles } from './WeekTiles'
 import { localWeek, useToday } from '../stats/localToday'
@@ -35,15 +34,8 @@ export function WeekPanel({ toggle }: { toggle: ReactNode }) {
   const goTo = (weekStart: string) => setSearchParams({ start: weekStart })
   const pickedStreak = picked ? streaks.data?.find((streak) => streak.habitId === picked.habit.id) : undefined
 
-  const current = !start
-  // "No red" is only a claim once something was actually due, today or earlier.
-  const hasDue = data.habits.some((habit) => habit.cells.some((cell) => cell.periodStart !== null && cell.periodStart <= data.today && cell.state !== 'NOT_DUE'))
-  const noRed = hasDue && data.habits.every((habit) => habit.cells.every((cell) => cell.state !== 'RED'))
-  const headline = noRed ? `No red ${current ? 'this' : 'that'} week` : current ? 'This week' : 'That week'
-
   return (
     <div>
-      <p className={`${pageTitle} mt-1`}>{headline}</p>
       {toggle}
       <div className="mt-3 mb-1 flex items-center gap-1">
         <button type="button" aria-label="Previous week" className={iconButton} onClick={() => goTo(addDays(data.start, -7))}>
@@ -64,8 +56,6 @@ export function WeekPanel({ toggle }: { toggle: ReactNode }) {
         <WeekTiles start={data.start} today={data.today} habits={data.habits}
           onPick={(habit, cell) => setPicked({ habit, cell })} />
       )}
-      <DistributionBar title={start ? 'Distribution' : 'This week'} caption={`${data.distribution.total} due${start ? '' : ' so far'}`}
-        distribution={data.distribution} />
       <StreakList />
       {picked && <CellPicker habit={picked.habit} cell={picked.cell}
         streak={pickedStreak?.current}

@@ -64,8 +64,12 @@ describe('WeekPanel', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('shows the grid, distribution and streaks', async () => {
-    api()
+  it('shows the grid and streaks, without a headline, frequency line or distribution', async () => {
+    api((r) => (r.url === '/api/stats/streaks' ? jsonResponse([
+      { habitId: 1, name: 'Read', current: 0, best: 9, yellowRun: 0, yellowLimit: 2 },
+      { habitId: 2, name: 'Piano', current: 16, best: 31, yellowRun: 0, yellowLimit: null },
+      { habitId: 3, name: 'Swim', current: 2, best: 2, yellowRun: 0, yellowLimit: null },
+    ]) : undefined))
     renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress' })
 
     expect(await screen.findByRole('heading', { name: '16 – 22 Nov 2026' })).toBeInTheDocument()
@@ -73,18 +77,24 @@ describe('WeekPanel', () => {
     expect(screen.getByRole('button', { name: 'Read, Tue 17 Nov, Missed' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Read, Thu 19 Nov, Not marked yet' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Piano, week of Mon 16 Nov, Not marked yet' })).toBeEnabled()
-    expect(screen.getByRole('heading', { level: 3, name: 'Read' }).closest('li')).toContainElement(
-      screen.getByRole('button', { name: 'Read, Mon 16 Nov, Target hit' }))
-    const distribution = screen.getByRole('region', { name: 'This week' })
-    expect(within(distribution).getByRole('listitem', { name: 'Target 1' })).toBeInTheDocument()
-    expect(within(distribution).getByRole('listitem', { name: 'Missed 1' })).toBeInTheDocument()
-    expect(within(distribution).getByText('50%')).toBeInTheDocument()
+    const readRow = screen.getByRole('heading', { level: 3, name: 'Read' }).closest('li')
+    expect(readRow).toContainElement(screen.getByRole('button', { name: 'Read, Mon 16 Nov, Target hit' }))
+    expect(readRow).not.toHaveTextContent(/daily/i)
+    expect(screen.queryByText(/^(This|That) week$|No red/, { selector: 'p' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'This week' })).not.toBeInTheDocument()
+
     const streakList = screen.getByRole('region', { name: 'Streaks' })
-    const broken = await within(streakList).findByRole('listitem', { name: 'Read' })
-    expect(broken).not.toHaveClass('opacity-45')
-    expect(within(broken).getByText('Read')).not.toHaveClass('opacity-45')
-    expect(within(broken).getByText('0').className).toContain('opacity-45')
-    expect(within(streakList).getByText('best 9')).toBeInTheDocument()
+    const read = await within(streakList).findByRole('listitem', { name: 'Read' })
+    expect(read).toHaveTextContent('Current streak 0')
+    expect(within(read).getByText('0').className).toContain('opacity-45')
+    expect(read).toHaveTextContent('No seal yet')
+    expect(read).toHaveTextContent('Best seal 7')
+    const piano = within(streakList).getByRole('listitem', { name: 'Piano' })
+    expect(piano).toHaveTextContent('Current streak 16')
+    expect(piano).toHaveTextContent('Seal 15')
+    expect(piano).toHaveTextContent('Best seal 30')
+    expect(piano.querySelectorAll('[data-seal]')).toHaveLength(2)
+    expect(within(streakList).getByRole('listitem', { name: 'Swim' })).toHaveTextContent('No best seal yet')
   })
 
   it("marks today's cells", async () => {
@@ -113,34 +123,6 @@ describe('WeekPanel', () => {
     const mark = async (name: string) => (await screen.findByRole('button', { name })).querySelector('[data-mark]')
     expect(await mark('Read, Mon 16 Nov, Target hit')).toHaveAttribute('data-dim')
     expect(await mark('Read, Wed 18 Nov, Target hit')).not.toHaveAttribute('data-dim')
-  })
-
-  it('heads the week with whether it has a miss', async () => {
-    api()
-    const { unmount } = renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress' })
-    expect(await screen.findByText('This week', { selector: 'p' })).toBeInTheDocument()
-    unmount()
-
-    const habits = [{ ...week.habits[0], cells: daily(['GREEN', 'YELLOW', 'PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING']) }]
-    api((r) => (r.url.startsWith('/api/stats/week') ? jsonResponse({ ...week, habits }) : undefined))
-    renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress' })
-    expect(await screen.findByText('No red this week')).toBeInTheDocument()
-  })
-
-  it('claims no red only when something was due by today', async () => {
-    const cells = (states: WeekCell['state'][]) => daily(states)
-    const future = ['PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING'] as WeekCell['state'][]
-    const nextWeek = { ...week, start: '2026-11-23', today: '2026-11-18', habits: [{ ...week.habits[0], cells: cells(future).map((c, i) => ({ ...c, periodStart: `2026-11-${23 + i}`, date: `2026-11-${23 + i}` })) }] }
-    api((r) => (r.url.startsWith('/api/stats/week') ? jsonResponse(nextWeek) : undefined))
-    const { unmount } = renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress?start=2026-11-23' })
-    expect(await screen.findByText('That week', { selector: 'p' })).toBeInTheDocument()
-    expect(screen.queryByText(/No red/)).not.toBeInTheDocument()
-    unmount()
-
-    api((r) => (r.url.startsWith('/api/stats/week') ? jsonResponse({ ...week, habits: [] }) : undefined))
-    renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress' })
-    expect(await screen.findByText('This week', { selector: 'p' })).toBeInTheDocument()
-    expect(screen.queryByText(/No red/)).not.toBeInTheDocument()
   })
 
   it('saves on a single tap, with a note added first', async () => {
@@ -291,12 +273,11 @@ describe('WeekPanel', () => {
     const fetchMock = api()
     const { user } = renderWithProviders(<WeekPanel toggle={null} />, { route: '/progress' })
 
-    expect(await screen.findByRole('region', { name: 'This week' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '16 – 22 Nov 2026' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'This week' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Previous week' }))
 
     expect(await screen.findByRole('button', { name: 'This week' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Distribution' })).toBeInTheDocument()
     expect(requests(fetchMock).map((r) => r.url)).toContain('/api/stats/week?start=2026-11-09')
   })
 

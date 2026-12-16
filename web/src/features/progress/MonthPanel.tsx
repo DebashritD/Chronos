@@ -6,9 +6,8 @@ import { Mark } from '../../app/Mark'
 import { markKind, STATE_LABEL } from '../../lib/cells'
 import { brightness } from '../../lib/brightness'
 import { addMonths, formatDay, formatMonth } from '../../lib/dates'
-import { eyebrow, iconButton, pageTitle, textButton } from '../../lib/ui'
+import { eyebrow, iconButton, textButton } from '../../lib/ui'
 import { useMonth } from '../stats/api'
-import { DistributionBar } from '../stats/DistributionBar'
 import { CalendarGrid, scoreClass } from './CalendarGrid'
 import { PageLoading } from '../../app/PageLoading'
 import { localMonth, useToday } from '../stats/localToday'
@@ -66,7 +65,6 @@ export function MonthPanel({ toggle }: { toggle: ReactNode }) {
 
   return (
     <div>
-      <p className={`${pageTitle} mt-1`}>{formatMonth(data.month).split(' ')[0]}</p>
       {toggle}
       <div className="mt-3 mb-1 flex items-center gap-1">
         <button type="button" aria-label="Previous month" className={iconButton} onClick={() => goTo(addMonths(data.month, -1))}>
@@ -92,7 +90,6 @@ export function MonthPanel({ toggle }: { toggle: ReactNode }) {
           <span>unmarked</span>
         </div>
       </section>
-      <DistributionBar title="Distribution" caption={`${data.distribution.total} due`} distribution={data.distribution} />
       {data.habits.length > 0 && (
         <section aria-label="By habit" className="mt-8 border-t border-rule-2 pt-5">
           <div className="mb-1 flex items-baseline justify-between">

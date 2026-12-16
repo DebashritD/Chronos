@@ -172,7 +172,7 @@ Warm off-white paper and near-black ink, with mark colours that look like stamp-
 
 ### Secondary (mark inks)
 - **Ledger Green** (cell-green): Target dots, Target counts and lines.
-- **Mustard Fill** (cell-yellow): the filled half of a Minimum dot and its share of the distribution bar. Graphics only.
+- **Mustard Fill** (cell-yellow): the filled half of a Minimum dot. Graphics only.
 - **Mustard Ink** (yellow-ink): Minimum text, the outline of Minimum dots, the "restarts streak" warning.
 - **Done washes** (wash-green, wash-yellow, with wash-green-ink and wash-yellow-ink for the label): the background of a done row on Today. Light washes are green at 22% and mustard at 30% over paper; dark ones are 10% and 14%. The label inks keep ≥ 4.5:1 on their wash, and the streak line and note on a wash use ink at 75%.
 - **Correction Red** (cell-red): the Missed ✕, Missed counts, inline errors.
@@ -214,7 +214,7 @@ The same pad read under a lamp: warm charcoal paper, not black, and cream ink. O
 
 ### Hierarchy
 - **Display** (Bricolage 700, 54–78 px, line-height 0.85–1, −0.04em): today's date numeral (78 px), the large % Target figure (54 px), the account stepper value (40 px).
-- **Headline** (Bricolage 600, 29–38 px, line-height ~1.05, −0.03em): page titles ("Habits", "No red this week", the month name, the username), the sign-in headline.
+- **Headline** (Bricolage 600, 29–38 px, line-height ~1.05, −0.03em): page titles ("Habits", the username), the sign-in headline.
 - **Title** (Bricolage 600, 15–26 px, tight, −0.03em): habit names (20 px on Today, 16–19 px in grids and lists), the Today hero headline (17 px), sheet titles (26 px), week and month navigation; streak numbers in 700.
 - **Body** (Hanken Grotesk 400–600, 14–16 px): sentences, notes, buttons (15 px, 600 for ink buttons), choice buttons (14 px, 500). Inputs are 16 px.
 - **Meta** (Geist Mono 400–500, 11–13 px): streak lines, frequencies, countdowns, counts, legends and stamps (13 px, 0.14em, capitals).
@@ -351,8 +351,11 @@ Shown only while the Work profile is on. Two uppercase labels (11px, 600, 0.2em 
 ### Switch
 An on/off pill (46×28): ink track when on, `rule-2` when off, with a paper knob. `role="switch"` with a 44px tap target. Used for settings that apply at once, like "Work profile".
 
-### Distribution Bar
-A full-width rounded bar split Target / Minimum / Missed, with the unmarked share hatched, over a mono legend that repeats each shape with its count.
+### Progress
+Week and Month have no headline: the Week/Month toggle sits right under the "Progress" eyebrow. Week rows show only the habit name (no frequency line) and are 44 px tall, so with about five habits the Streaks section fits on a phone screen without scrolling. Neither view has a % distribution bar.
+
+### Streaks List
+A ruled section under the week (and in Today's desktop sidebar). The heading row is the "Streaks" eyebrow with three muted 11px column labels on the right: Now, Seal, Best. Each 48 px row shows the name in 18px display, the current streak as a 22px bold numeral (45% opacity at 0), the seal for the current streak in `cell-green` and the best seal ever reached in `muted` at 75%. Both seals are 30 px, at −8°, using Today's row seal (3, 7, 15, 30, then every 30; a second ring from 15). Without a seal there's a dashed `rule-2` ring. Rows follow the habit order.
 
 ### Daily Score Calendar
 A seven-column wall calendar of 34 px circles with 15 px display numerals in their score colour (see Colors); unmarked, today and future days are empty rings. Today also gets a 1.5 px `accent` outline, offset 2 px.

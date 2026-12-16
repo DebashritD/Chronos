@@ -4,7 +4,7 @@ import { brightness } from '../../lib/brightness'
 import { markKind } from '../../lib/cells'
 import { addDays, dayOfMonth, WEEKDAYS } from '../../lib/dates'
 import { WeekCellButton } from './WeekCellButton'
-import { frequencyText, weekSegments, type Segment } from './weekLayout'
+import { weekSegments, type Segment } from './weekLayout'
 
 const NAME_COL = '6.5rem'
 const GRID = 'grid grid-cols-[6.5rem_repeat(7,minmax(0,1fr))]'
@@ -42,7 +42,7 @@ function HabitMarks({ habit, start, today, onPick }: { habit: WeekHabit; start: 
     const dim = !bright[i]
     const joined = daily && i > 0 && inRun(segments[i - 1].cell?.state) && inRun(cell.state)
     return (
-      <div key={col} style={style} className="relative flex h-14 items-center">
+      <div key={col} style={style} className="relative flex h-11 items-center">
         {joined && (
           <span aria-hidden="true" className={`absolute top-1/2 right-1/2 left-[-50%] h-[1.5px] -translate-y-1/2 ${
             cell.state === 'GREEN' ? 'bg-cell-green' : 'bg-cell-yellow'} ${dim ? 'opacity-30' : 'opacity-60'}`} />
@@ -87,7 +87,6 @@ export function WeekTiles({ start, today, habits, onPick }: WeekTilesProps) {
           <li key={habit.id} aria-label={habit.name} className={`${GRID} items-center border-b border-rule`}>
             <div className="min-w-0 py-2 pr-2">
               <h3 className="font-display text-[17px] leading-[1.15] break-words hyphens-auto text-ink">{habit.name}</h3>
-              <p className="font-mono text-[11px] text-muted">{frequencyText(habit)}</p>
             </div>
             <HabitMarks habit={habit} start={start} today={today} onPick={onPick} />
           </li>
