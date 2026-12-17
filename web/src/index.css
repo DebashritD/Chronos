@@ -287,6 +287,32 @@ body {
     from { opacity: 0.7; transform: scale(0.9); }
     to { opacity: 0; transform: scale(1.5); }
   }
+  /* Onboarding welcome: a week stamps in (delays inline), then fades so the loop can restart */
+  .intro-pop {
+    animation: intro-pop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4) var(--delay) backwards;
+  }
+  @keyframes intro-pop {
+    from { transform: scale(0); }
+  }
+  .intro-link {
+    transform-origin: left;
+    animation: intro-link 300ms ease-out var(--delay) backwards;
+  }
+  @keyframes intro-link {
+    from { transform: scaleX(0); }
+  }
+  .intro-fade {
+    animation: intro-fade 300ms ease var(--delay) backwards;
+  }
+  @keyframes intro-fade {
+    from { opacity: 0; }
+  }
+  .intro-out {
+    animation: intro-out 400ms ease 4200ms forwards;
+  }
+  @keyframes intro-out {
+    to { opacity: 0; }
+  }
   .confetti {
     left: 0;
     top: 0;
@@ -306,7 +332,7 @@ body {
     transition-duration: 0.01ms !important;
   }
   /* No landing or refill: the seal and the track simply show their new state (a delay would hide them meanwhile). */
-  .seal-land, .track-fill[data-refill] {
+  .seal-land, .track-fill[data-refill], .intro-pop, .intro-link, .intro-fade, .intro-out {
     animation: none !important;
   }
 }

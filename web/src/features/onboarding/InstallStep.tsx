@@ -3,25 +3,32 @@ import { Mark } from '../../app/Mark'
 import { primaryButton, StepFooter, StepHeading } from './ui'
 
 const STEPS = {
-  ios: ['Tap the Share button in Safari', 'Choose “Add to Home Screen”', 'Open No Reds from the new icon'],
-  android: ['Tap ⋮ in Chrome', 'Choose “Install app”', 'Open No Reds from the new icon'],
+  ios: ['Tap Share in Safari', 'Choose “Add to Home Screen”', 'Open No Reds from the icon'],
+  android: ['Tap ⋮ in Chrome', 'Choose “Install app”', 'Open No Reds from the icon'],
 }
 type Platform = keyof typeof STEPS
 
 const tab = (on: boolean) =>
   `min-h-11 flex-1 rounded-[8px] border-[1.5px] text-[13px] font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-rule-2 text-ink'}`
 
-export function InstallStep({ habitName, onFinish }: { habitName: string | null; onFinish(): void }) {
+function list(names: string[]): string {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/** Shown only in the browser; the flow leaves it out when the app already runs from the home screen. */
+export function InstallStep({ names, onNext }: { names: string[]; onNext(): void }) {
   const [platform, setPlatform] = useState<Platform>(() => (/android/i.test(navigator.userAgent) ? 'android' : 'ios'))
   return (
     <>
       <p className="flex items-center gap-2.5 py-1 text-[14px] text-ink">
-        <Mark kind="GREEN" size={20} />
-        {habitName ? <span><b>{habitName}</b> is on your Today.</span> : <span>You’re all set.</span>}
+        <Mark kind="GREEN" size={18} />
+        {names.length ? <span>{list(names)} {names.length > 1 ? 'are' : 'is'} on your Today.</span> : <span>You’re all set.</span>}
       </p>
-      <div className="mt-3.5">
-        <StepHeading label="One last thing">Keep it one tap away.</StepHeading>
+      <div className="mt-3">
+        <StepHeading label="Install the app" small>Put it on your home screen.</StepHeading>
       </div>
+      <img src="/icon-192.png" alt="" width={76} height={76}
+        className="mt-5 size-[76px] rounded-[18px] shadow-[0_8px_18px_rgb(29_27_24/0.22),0_0_0_1px_var(--color-rule-2)]" />
       <div className="mt-5 flex gap-1.5">
         <button type="button" aria-pressed={platform === 'ios'} className={tab(platform === 'ios')} onClick={() => setPlatform('ios')}>iPhone</button>
         <button type="button" aria-pressed={platform === 'android'} className={tab(platform === 'android')} onClick={() => setPlatform('android')}>Android</button>
@@ -34,11 +41,7 @@ export function InstallStep({ habitName, onFinish }: { habitName: string | null;
           </li>
         ))}
       </ol>
-      <p className="mt-6 rounded-[10px] border border-dashed border-rule-2 px-3.5 py-3 text-[13px] leading-normal text-muted">
-        After a quiet spell, the first open can take up to a minute while the server wakes. Your marks save on the phone
-        and sync on their own.
-      </p>
-      <StepFooter><button type="button" className={primaryButton} onClick={onFinish}>Go to Today</button></StepFooter>
+      <StepFooter><button type="button" className={primaryButton} onClick={onNext}>Next</button></StepFooter>
     </>
   )
 }

@@ -2,9 +2,8 @@ import type { ReactNode } from 'react'
 import { eyebrow, inkButton } from '../../lib/ui'
 
 export const lede = 'mt-3 text-[15px] leading-normal text-muted'
-export const explainBox = 'mt-5 rounded-[10px] bg-paper-2 px-4 py-3.5 text-[14px] leading-normal text-ink'
 export const fieldLabel = 'text-[11px] font-semibold tracking-[0.22em] text-muted uppercase'
-export const footNote = 'text-center font-mono text-[11px] text-muted'
+const footNote = 'text-center font-mono text-[11px] text-muted'
 
 /** A screen's opening: accent label and a heading that takes focus when the screen changes. */
 export function StepHeading({ label, children, small = false }: { label: ReactNode; children: ReactNode; small?: boolean }) {
@@ -15,16 +14,6 @@ export function StepHeading({ label, children, small = false }: { label: ReactNo
         {children}
       </h1>
     </>
-  )
-}
-
-/** Accent "→ …" guidance for the try-it screens; announced as it changes. */
-export function Hint({ children }: { children: ReactNode }) {
-  return (
-    <p role="status" className="mt-4 mb-2 flex min-h-10 gap-2 text-[13.5px] leading-snug font-semibold text-accent">
-      <span aria-hidden="true">→</span>
-      <span>{children}</span>
-    </p>
   )
 }
 

@@ -32,7 +32,8 @@ export function isIOS(): boolean {
   return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 }
 
-function installed(): boolean {
+/** Running from the home screen (iOS) or as an installed app. */
+export function isInstalled(): boolean {
   return nav().standalone === true || (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
 }
 
@@ -44,7 +45,7 @@ export type BadgeSupport = 'ok' | 'android' | 'install' | 'blocked' | 'unsupport
 
 export function badgeSupport(): BadgeSupport {
   if (/Android/.test(navigator.userAgent)) return 'android'
-  if (isIOS() && !installed()) return 'install'
+  if (isIOS() && !isInstalled()) return 'install'
   if (typeof nav().setAppBadge !== 'function') return 'unsupported'
   if (isIOS() && typeof Notification !== 'undefined' && Notification.permission === 'denied') return 'blocked'
   return 'ok'

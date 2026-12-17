@@ -38,7 +38,7 @@ describe('AppRouter', () => {
     stubApi(({ url }) => (url === '/api/auth/me' ? jsonResponse({ username: 'bob', timezone: 'UTC', maxYellows: 2, onboarded: false }) : undefined))
     renderWithProviders(<AppRouter />, { route: '/progress', path: '/*', me: 'fetch' })
 
-    expect(await screen.findByRole('heading', { name: 'Aim for no reds, not perfect days.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'No reds. Not perfect days.' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Tabs' })).not.toBeInTheDocument()
   })
 
@@ -49,7 +49,7 @@ describe('AppRouter', () => {
     first.unmount()
 
     renderWithProviders(<AppRouter />, { route: '/welcome?replay', path: '/*' })
-    expect(await screen.findByRole('heading', { name: 'Aim for no reds, not perfect days.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'No reds. Not perfect days.' })).toBeInTheDocument()
   })
 
   it('marks Me as the current tab on Manage habits', async () => {
